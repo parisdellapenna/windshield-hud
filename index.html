@@ -102,6 +102,126 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
   #mapBox{-webkit-mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%)}
 }
 </style>
+<style>
+/* ---------- Hoshi, the optional anime guide (original character) ---------- */
+#mai{position:absolute;right:1.5cqw;bottom:1cqh;height:min(21cqh,36cqw);aspect-ratio:200/252;overflow:visible;pointer-events:none;z-index:2}
+#mai[hidden]{display:none}
+@container hud (orientation:landscape){#mai{height:min(40cqh,20cqw);right:1cqw}}
+#mai .o{stroke:#3a1d3a;stroke-width:2.2;stroke-linejoin:round}
+#mai .mb{transform-origin:100px 246px}
+#mai .mh{transform-origin:100px 124px}
+#mai .hair-b{transform-origin:100px 30px}
+#mai .aho{transform-origin:104px 31px}
+#mai .ma-l{transform-origin:72px 136px;transform:rotate(14deg)}
+#mai .ma-r{transform-origin:128px 136px;transform:rotate(-14deg)}
+#mai .ml-l{transform-origin:89px 198px}
+#mai .ml-r{transform-origin:111px 198px}
+#mai .eyes{transform-origin:100px 92px;animation:mBlink 4.2s infinite}
+#mai .pup{transition:transform .3s}
+#mai .blush{transform-origin:100px 104px;transition:transform .3s}
+#mai .m-open{transform-origin:100px 110px}
+#mai .hap,#mai .m-open,#mai .m-pout,#mai .fing,#mai .spk,#mai .grr{display:none}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+/* cruising: a gentle sway, nothing busy while the car moves */
+#mai[data-st=ride] .mb{animation:mBob 1.8s ease-in-out infinite}
+#mai[data-st=ride] .mh{animation:mNod 3.6s ease-in-out infinite}
+#mai[data-st=ride] .aho{animation:mAho 1.8s ease-in-out infinite}
+@keyframes mBob{50%{transform:translateY(-3px) rotate(1.5deg)}}
+@keyframes mNod{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes mAho{50%{transform:rotate(-14deg)}}
+/* stopped: dance */
+#mai[data-st=dance] .mb{animation:mDance .9s ease-in-out infinite}
+#mai[data-st=dance] .mh{animation:mDanceH .9s ease-in-out infinite}
+#mai[data-st=dance] .ma-l{transform:rotate(150deg);animation:mWaveL .9s ease-in-out infinite}
+#mai[data-st=dance] .ma-r{transform:rotate(-40deg);animation:mWaveR .9s ease-in-out infinite}
+#mai[data-st=dance] .ml-l{animation:mKickL .9s ease-in-out infinite}
+#mai[data-st=dance] .ml-r{animation:mKickR .9s ease-in-out infinite}
+#mai[data-st=dance] .hair-b,#mai[data-st=dance] .aho{animation:mHair .45s ease-in-out infinite alternate}
+#mai[data-st=dance] .spk{display:inline;animation:mTw 1.8s ease-in-out infinite}
+@keyframes mDance{0%,100%{transform:translateY(0) rotate(-6deg)}25%{transform:translateY(-12px) rotate(0)}50%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-12px) rotate(0)}}
+@keyframes mDanceH{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+@keyframes mWaveL{0%,100%{transform:rotate(150deg)}50%{transform:rotate(40deg)}}
+@keyframes mWaveR{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(-150deg)}}
+@keyframes mKickL{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}}
+@keyframes mKickR{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-16deg)}}
+@keyframes mHair{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes mTw{0%,100%{opacity:.25}50%{opacity:1}}
+/* a turn is coming: lean and point at it (left/right are as you see them in the reflection) */
+#mai[data-st=left] .mb{transform:rotate(-7deg);animation:mLeanL 1.2s ease-in-out infinite}
+#mai[data-st=left] .mh{transform:rotate(-8deg)}
+#mai[data-st=left] .ma-l{transform:rotate(104deg);animation:mPointL .7s ease-in-out infinite alternate}
+#mai[data-st=left] .ma-r{transform:rotate(-22deg)}
+#mai[data-st=left] .pup{transform:translateX(-3px)}
+#mai[data-st=left] .ma-l .fing{display:inline}
+#mai[data-st=right] .mb{transform:rotate(7deg);animation:mLeanR 1.2s ease-in-out infinite}
+#mai[data-st=right] .mh{transform:rotate(8deg)}
+#mai[data-st=right] .ma-r{transform:rotate(-104deg);animation:mPointR .7s ease-in-out infinite alternate}
+#mai[data-st=right] .ma-l{transform:rotate(22deg)}
+#mai[data-st=right] .pup{transform:translateX(3px)}
+#mai[data-st=right] .ma-r .fing{display:inline}
+#mai[data-st=up] .mb{animation:mBob 1.2s ease-in-out infinite}
+#mai[data-st=up] .mh{transform:rotate(-3deg)}
+#mai[data-st=up] .ma-r{transform:rotate(-141deg);animation:mPointU .7s ease-in-out infinite alternate}
+#mai[data-st=up] .pup{transform:translateY(-2px)}
+#mai[data-st=up] .ma-r .fing{display:inline}
+#mai[data-st=spin] .mb{animation:mSpin 1.4s ease-in-out infinite}
+#mai[data-st=spin] .ma-r{transform:rotate(-140deg)}
+#mai[data-st=spin] .ma-l{transform:rotate(30deg)}
+@keyframes mLeanL{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-7deg) translateY(-4px)}}
+@keyframes mLeanR{0%,100%{transform:rotate(7deg)}50%{transform:rotate(7deg) translateY(-4px)}}
+@keyframes mPointL{from{transform:rotate(98deg)}to{transform:rotate(112deg)}}
+@keyframes mPointR{from{transform:rotate(-98deg)}to{transform:rotate(-112deg)}}
+@keyframes mPointU{from{transform:rotate(-134deg)}to{transform:rotate(-148deg)}}
+@keyframes mSpin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+/* the turn is now: same pose, quicker */
+#mai[data-now] .mb{animation-duration:.5s}
+#mai[data-now] .ma-l,#mai[data-now] .ma-r{animation-duration:.25s}
+/* arrived: jump for joy */
+#mai[data-st=yay] .mb{animation:mJump .7s ease-in-out infinite}
+#mai[data-st=yay] .ma-l{transform:rotate(155deg);animation:mYayL .35s ease-in-out infinite alternate}
+#mai[data-st=yay] .ma-r{transform:rotate(-155deg);animation:mYayR .35s ease-in-out infinite alternate}
+#mai[data-st=yay] .eo{display:none}
+#mai[data-st=yay] .hap{display:inline}
+#mai[data-st=yay] .m-smile{display:none}
+#mai[data-st=yay] .m-open{display:inline}
+#mai[data-st=yay] .spk{display:inline;animation:mTw .9s ease-in-out infinite}
+@keyframes mJump{0%,100%{transform:translateY(0) scale(1.04,.96)}40%{transform:translateY(-20px) scale(.97,1.03)}}
+@keyframes mYayL{from{transform:rotate(145deg)}to{transform:rotate(168deg)}}
+@keyframes mYayR{from{transform:rotate(-145deg)}to{transform:rotate(-168deg)}}
+/* over the limit: arms crossed, cheeks puffed */
+#mai[data-st=pout] .mb{animation:mShake .3s linear infinite}
+#mai[data-st=pout] .ma-l{transform:rotate(-38deg)}
+#mai[data-st=pout] .ma-r{transform:rotate(38deg)}
+#mai[data-st=pout] .blush{transform:scale(1.3)}
+#mai[data-st=pout] .m-smile{display:none}
+#mai[data-st=pout] .m-pout{display:inline}
+#mai[data-st=pout] .grr{display:inline;animation:mTw .6s ease-in-out infinite}
+#mai[data-st=pout] .pup{transform:translateY(1px)}
+@keyframes mShake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+/* talking: her mouth moves while the voice speaks */
+#mai.talk .m-smile,#mai.talk .m-pout{display:none}
+#mai.talk .m-open{display:inline;animation:mTalk .16s ease-in-out infinite alternate}
+@keyframes mTalk{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+#bGirl{position:absolute;top:0;right:max(4px,env(safe-area-inset-right));width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;opacity:.2;cursor:pointer}
+#bGirl.on{opacity:.55;color:#ff8fc8}
+</style>
+<style>
+/* ---------- subtle music player: lives in the control bar, hides with it ---------- */
+#bMus{position:absolute;top:0;left:max(4px,env(safe-area-inset-left));width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;opacity:.2;cursor:pointer}
+#bMus.open{opacity:.4}
+#bMus.on{opacity:.6;color:#8ff0d8}
+#mus{flex:1 0 100%;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+#mus[hidden]{display:none}
+.mb2{min-height:36px;min-width:36px;padding:0 10px;border-radius:18px;border:1px solid #2a2d33;background:none;color:#c9ccd2;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer}
+.mb2 svg{width:15px;height:15px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#mSrc{max-width:9.5em}
+#mSt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mNow{flex:0 1 auto;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:13px}
+#mList{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(92vw,440px);padding:10px;border-radius:14px;background:rgba(18,20,24,.97);border:1px solid #2a2d33}
+#mList[hidden]{display:none}
+#mList .on{border-color:#8ff0d8;color:#8ff0d8}
+#mList small{flex:1 0 100%;text-align:center;color:#6b717b;font-size:12px}
+</style>
 <div id="stage" aria-label="Heads-up display">
   <div id="hud"><div id="wrap">
     <section id="spd">
@@ -115,6 +235,7 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
     <section id="mapBox" aria-hidden="true">
       <canvas id="tiles"></canvas><div id="tint"></div><canvas id="vec"></canvas>
     </section>
+    <svg id="mai" viewBox="0 0 200 252" aria-hidden="true" hidden data-st="ride"><defs><linearGradient id="mIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3dff"/><stop offset=".6" stop-color="#a77bff"/><stop offset="1" stop-color="#5ee0ff"/></linearGradient></defs><g class="spk" fill="#fff6a8"><path d="M26 53Q26 62 35 62Q26 62 26 71Q26 62 17 62Q26 62 26 53Z"/><path d="M176 45Q176 52 183 52Q176 52 176 59Q176 52 169 52Q176 52 176 45Z"/><path d="M20 144Q20 150 26 150Q20 150 20 156Q20 150 14 150Q20 150 20 144Z"/><path d="M180 134Q180 142 188 142Q180 142 180 150Q180 142 172 142Q180 142 180 134Z"/><path d="M40 201Q40 206 45 206Q40 206 40 211Q40 206 35 206Q40 206 40 201Z"/></g><g class="mb"><g class="ml ml-l"><rect class="o" x="82.5" y="194" width="13" height="42" rx="6" fill="#ffe3d3"/><rect x="81.5" y="224" width="15" height="12" rx="3" fill="#fff"/><ellipse class="o" cx="89" cy="240" rx="12" ry="6.5" fill="#ff4f8b"/></g><g class="ml ml-r"><rect class="o" x="104.5" y="194" width="13" height="42" rx="6" fill="#ffe3d3"/><rect x="103.5" y="224" width="15" height="12" rx="3" fill="#fff"/><ellipse class="o" cx="111" cy="240" rx="12" ry="6.5" fill="#ff4f8b"/></g><path class="o" d="M64 172Q100 182 136 172L148 202Q100 214 52 202Z" fill="#ff6fae"/><path d="M82 182L76 206M100 184V209M118 182L124 206" stroke="#e0508f" stroke-width="2" fill="none" stroke-linecap="round"/><path class="o" d="M66 130Q100 118 134 130L140 176Q100 186 60 176Z" fill="#8ff0d8"/><path d="M74 128Q100 142 126 128Q100 120 74 128Z" fill="#5fd3b8"/><path d="M93 134L91 152M107 134L109 152" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="91" cy="154" r="2.4" fill="#fff"/><circle cx="109" cy="154" r="2.4" fill="#fff"/><path d="M100 172C91 166 91 158 96.5 158C98.5 158 100 160 100 161.5C100 160 101.5 158 103.5 158C109 158 109 166 100 172Z" fill="#ff6fae"/><g class="mh"><path class="o hair-b" d="M48 80C40 38 70 16 100 16C130 16 160 38 152 80L158 122C152 132 138 132 134 122L130 104H70L66 122C62 132 48 132 42 122Z" fill="#ff8fc8"/><ellipse class="o" cx="100" cy="84" rx="45" ry="41" fill="#ffe3d3"/><g class="blush" fill="#ff7fa0" opacity=".6"><ellipse cx="71" cy="105" rx="8" ry="4.2"/><ellipse cx="129" cy="105" rx="8" ry="4.2"/></g><g class="eyes"><g class="eo"><ellipse cx="80" cy="93" rx="10.5" ry="13" fill="#fff"/><ellipse cx="120" cy="93" rx="10.5" ry="13" fill="#fff"/><g class="pup"><ellipse cx="80" cy="94" rx="9" ry="11.5" fill="url(#mIris)"/><ellipse cx="120" cy="94" rx="9" ry="11.5" fill="url(#mIris)"/><ellipse cx="80" cy="95" rx="4.5" ry="6" fill="#2a1446"/><ellipse cx="120" cy="95" rx="4.5" ry="6" fill="#2a1446"/><circle cx="76.5" cy="89" r="3.4" fill="#fff"/><circle cx="116.5" cy="89" r="3.4" fill="#fff"/><circle cx="83.5" cy="100" r="1.7" fill="#fff"/><circle cx="123.5" cy="100" r="1.7" fill="#fff"/></g><path d="M68 87Q80 75 92 86M68 87L63.5 83.5M108 86Q120 75 132 87M132 87L136.5 83.5" stroke="#3a1d3a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g></g><path class="hap" d="M70 95Q80 83 90 95M110 95Q120 83 130 95" stroke="#3a1d3a" stroke-width="3.6" fill="none" stroke-linecap="round"/><path class="m-smile" d="M94 111Q100 117 106 111" stroke="#c2456b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="m-open" d="M93 110H107Q106 120 100 120Q94 120 93 110Z" fill="#ff5a7a" stroke="#c2456b" stroke-width="1.6" stroke-linejoin="round"/><path class="m-pout" d="M95 115Q100 110 105 115" stroke="#c2456b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="o" d="M55 80C52 44 76 30 100 30C124 30 148 44 145 80L139 70L134 78L126 62L117 76L108 58L100 74L92 58L83 76L74 62L66 78L61 70Z" fill="#ff8fc8"/><path d="M74 44Q100 34 126 44" stroke="#ffd1ea" stroke-width="4" fill="none" stroke-linecap="round"/><path class="o" d="M54 74C46 98 48 120 58 132C60 116 62 100 62 84Z" fill="#ff8fc8"/><path class="o" d="M146 74C154 98 152 120 142 132C140 116 138 100 138 84Z" fill="#ff8fc8"/><path class="o aho" d="M101 31C96 18 104 6 116 10C108 12 104 18 106 31Z" fill="#ff8fc8"/><path d="M136 39l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1Z" fill="#ffe066" stroke="#e0a800" stroke-width="1.2" stroke-linejoin="round"/><path class="grr" d="M150 24q5 5 0 10M164 24q-5 5 0 10M152 22q5-5 10 0M152 36q5 5 10 0" stroke="#ff4f6d" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="ma ma-l"><path d="M72 136L72 166" stroke="#3a1d3a" stroke-width="19" stroke-linecap="round"/><path d="M72 136L72 166" stroke="#8ff0d8" stroke-width="15" stroke-linecap="round"/><path class="fing" d="M72 180L72 189" stroke="#ffe3d3" stroke-width="5.5" stroke-linecap="round"/><circle class="o" cx="72" cy="176" r="7.5" fill="#ffe3d3"/><path d="M65 167H79" stroke="#5fd3b8" stroke-width="3" stroke-linecap="round"/></g><g class="ma ma-r"><path d="M128 136L128 166" stroke="#3a1d3a" stroke-width="19" stroke-linecap="round"/><path d="M128 136L128 166" stroke="#8ff0d8" stroke-width="15" stroke-linecap="round"/><path class="fing" d="M128 180L128 189" stroke="#ffe3d3" stroke-width="5.5" stroke-linecap="round"/><circle class="o" cx="128" cy="176" r="7.5" fill="#ffe3d3"/><path d="M121 167H135" stroke="#5fd3b8" stroke-width="3" stroke-linecap="round"/></g></g></svg>
   </div>
   <div id="gpat" hidden>
     <div class="gs g0"><i>A</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
@@ -142,6 +263,7 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
 <div id="bar">
   <span id="status">Ready</span>
   <span id="src"></span>
+  <div id="mus" hidden><button class="mb2" id="mSrc" aria-haspopup="true" aria-expanded="false"><span id="mSt">Lofi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none"/></svg></button><button class="mb2" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" fill="none"/><path d="M19 5.5 9 12l10 6.5z"/></svg></button><button class="mb2" id="mPlay" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z"/></svg></button><button class="mb2" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" fill="none"/><path d="M5 5.5 15 12 5 18.5z"/></svg></button><span id="mNow"></span><div id="mList" hidden></div><input type="file" id="mFiles" accept="audio/*" multiple hidden></div>
   <button class="b" id="bMirror">Mirror</button>
   <button class="b" id="bRot">Rotate 0°</button>
   <button class="b" id="bZo" aria-label="Zoom map out">−</button>
@@ -151,6 +273,8 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bFull">Full screen</button>
   <button class="b" id="bStop">Stop</button>
+  <button id="bGirl" aria-label="Anime guide" aria-pressed="false" title="Anime guide"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" fill="currentColor"/></svg></button>
+  <button id="bMus" aria-label="Music" aria-expanded="false" title="Music"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5.5l11-2V16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/></svg></button>
   <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom · Routing © OSRM</small>
 </div>
 
@@ -331,7 +455,7 @@ const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,station:'lofi',musUi:false};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
@@ -1078,7 +1202,7 @@ function speak(t,queue){
     if(!queue)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(t),v=pickVoice(),an=S.vstyle!=='std';
     if(v){u.voice=v;u.lang=v.lang}
-    u.pitch=an?1.75:1;u.rate=an?1.1:1.03;speechSynthesis.speak(u);
+    u.pitch=an?1.75:1;u.rate=an?1.1:1.03;u.onstart=()=>{girlTalk(Math.min(15000,t.length*85+800));musDuck(true)};u.onend=u.onerror=()=>{girlTalk(0);musDuck(false)};speechSynthesis.speak(u);
   }catch(e){}
 }
 function showTurn(){
@@ -1167,6 +1291,132 @@ $('resetTrip').onclick=()=>{S.trip=0;S.max=0;trail=[];save()};
   st.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;tap=null});
   let wt=0;st.addEventListener('wheel',e=>{e.preventDefault();S.zoomOff=Math.max(-7,Math.min(3,S.zoomOff-e.deltaY*.003));zSnap=true;clearTimeout(wt);wt=setTimeout(save,400)},{passive:false});
 }
+/* ---------- Hoshi: optional anime guide. Dances at stops, points at the next turn, cheers on arrival, pouts when you speed ---------- */
+function girlTick(){
+  const g=$('mai'),on=!!(S.girl&&mode);
+  if(g.hasAttribute('hidden')===on)g.toggleAttribute('hidden',!on); // an SVG has no .hidden property
+  if(!on)return;
+  const v=Math.max(0,spd),n=S.dest?nav.next:null;let st='ride',now=false;
+  if(n&&nav.done)st='yay';
+  else{
+    let turn=null;
+    if(n){
+      const vv=Math.max(v,fix?fix.spd:0),m=n.mod||'';
+      if(n.dist<=Math.max(320,vv*22)){ // same moment the voice says "in a quarter mile…"
+        turn=n.type==='arrive'?'yay':(n.type==='roundabout'||n.type==='rotary'||m==='uturn')?'spin':m.includes('left')?'left':m.includes('right')?'right':'up';
+        now=n.dist<=Math.max(50,vv*6);
+      }
+    }
+    if(turn&&(now||!over))st=turn;
+    else if(over)st='pout';
+    else if(v<1.3)st='dance'; // under 3 mph: the full dance is only for stops
+  }
+  if(g.dataset.st!==st)g.dataset.st=st;
+  g.toggleAttribute('data-now',now&&st!=='yay');
+}
+setInterval(girlTick,250);
+let girlT=0;
+function girlTalk(ms){const g=$('mai');clearTimeout(girlT);g.classList.toggle('talk',ms>0);if(ms>0)girlT=setTimeout(()=>g.classList.remove('talk'),ms)}
+function girlBtn(){const b=$('bGirl');b.classList.toggle('on',!!S.girl);b.setAttribute('aria-pressed',String(!!S.girl))}
+$('bGirl').onclick=()=>{
+  S.girl=!S.girl;save();girlBtn();girlTick();poke();
+  if(S.girl)speak(cute('Hiya! I\'m Hoshi! I\'ll dance at red lights and point at every turn!','Guide on.'));
+};
+girlBtn();
+/* ---------- music: free internet radio or your own song files; car steering-wheel buttons work through Bluetooth ---------- */
+const STATIONS=[
+  {id:'lofi',n:'Lofi',u:'https://stream.laut.fm/lofi',laut:'lofi',by:'laut.fm'},
+  {id:'moe',n:'Anime & J-pop',u:'https://listen.moe/fallback',ws:'wss://listen.moe/gateway_v2',by:'LISTEN.moe'},
+  {id:'kpop',n:'K-pop',u:'https://listen.moe/kpop/fallback',ws:'wss://listen.moe/kpop/gateway_v2',by:'LISTEN.moe'},
+  {id:'chill',n:'Chillhop',u:'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/',by:'FluxFM'},
+  {id:'synth',n:'Synthwave',u:'https://stream.laut.fm/synthwave',laut:'synthwave',by:'laut.fm'},
+  {id:'rp',n:'Radio Paradise',u:'https://stream.radioparadise.com/mp3-192',by:'Radio Paradise'}];
+const MICO={play:'<path d="M7 4.8v14.4L19 12z"/>',pause:'<path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" stroke="none"/>'};
+const mu={a:new Audio(),files:[],fi:0,useFiles:false,want:false,now:'',ws:null,hb:0,poll:0,retry:0,rT:0,duck:false};
+mu.a.preload='none';
+const musSt=()=>STATIONS.find(s=>s.id===S.station)||STATIONS[0];
+const musName=()=>mu.useFiles&&mu.files.length?'Your songs':musSt().n;
+function musLoad(){
+  musMetaStop();mu.now='';
+  if(mu.useFiles&&mu.files.length){const f=mu.files[mu.fi];mu.a.src=f.url;mu.now=f.name}
+  else mu.a.src=musSt().u;
+  musShow();
+}
+function musPlay(){
+  mu.want=true;if(!mu.a.getAttribute('src'))musLoad();
+  const p=mu.a.play();if(p)p.catch(()=>{if(mu.want){mu.now='Tap play to start';musShow()}});
+}
+function musPause(){
+  mu.want=false;clearTimeout(mu.rT);mu.a.pause();
+  if(!mu.useFiles){mu.a.removeAttribute('src');mu.a.load()} // radio: resume live, not from an old buffer
+  musMetaStop();musShow();
+}
+function musStep(d){
+  if(mu.useFiles&&mu.files.length)mu.fi=(mu.fi+d+mu.files.length)%mu.files.length;
+  else{const i=STATIONS.indexOf(musSt());S.station=STATIONS[(i+d+STATIONS.length)%STATIONS.length].id;save()}
+  mu.retry=0;musLoad();if(mu.want)musPlay();
+}
+mu.a.addEventListener('playing',()=>{mu.retry=0;musMetaStart();musShow()});
+mu.a.addEventListener('pause',musShow);
+mu.a.addEventListener('ended',()=>{if(mu.useFiles)musStep(1);else if(mu.want){musLoad();musPlay()}});
+mu.a.addEventListener('error',()=>{
+  if(!mu.want||!mu.a.getAttribute('src'))return;
+  if(mu.useFiles){musStep(1);return}
+  mu.now=mu.retry<3?'Reconnecting…':'Can\u2019t reach '+musSt().n+' right now';musShow();
+  if(mu.retry++<3){clearTimeout(mu.rT);mu.rT=setTimeout(()=>{if(mu.want){musLoad();musPlay()}},4000)}
+});
+// song titles: LISTEN.moe sends them over a socket, laut.fm answers a quick request
+function musMetaStart(){
+  musMetaStop();if(mu.useFiles)return;const st=musSt();
+  if(st.ws){try{
+    const ws=mu.ws=new WebSocket(st.ws);
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.op===0&&m.d&&m.d.heartbeat){clearInterval(mu.hb);mu.hb=setInterval(()=>{try{ws.send('{"op":9}')}catch(x){}},m.d.heartbeat)}
+      if(m.op===1&&m.d&&m.d.song){const s=m.d.song;mu.now=s.title+((s.artists||[]).length?' \u2014 '+s.artists.map(a=>a.nameRomaji||a.name).join(', '):'');musShow()}};
+  }catch(x){}}
+  else if(st.laut){
+    const get=()=>fetch('https://api.laut.fm/station/'+st.laut+'/current_song').then(r=>r.json()).then(j=>{if(musSt()===st&&!mu.useFiles){mu.now=j.title+(j.artist&&j.artist.name?' \u2014 '+j.artist.name:'');musShow()}}).catch(()=>{});
+    get();mu.poll=setInterval(get,20000);
+  }
+}
+function musMetaStop(){clearInterval(mu.hb);clearInterval(mu.poll);if(mu.ws){try{mu.ws.close()}catch(x){}mu.ws=null}}
+function musShow(){
+  const on=mu.want&&!mu.a.paused,st=musSt(),files=mu.useFiles&&mu.files.length;
+  $('mSt').textContent=musName();
+  $('mNow').textContent=mu.now||(files?'':st.by);
+  const pb=$('mPlay');pb.querySelector('svg').innerHTML=on?MICO.pause:MICO.play;pb.setAttribute('aria-label',on?'Pause':'Play');
+  $('bMus').classList.toggle('on',on);
+  if('mediaSession' in navigator){try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:mu.now&&!/…|right now|Tap play/.test(mu.now)?mu.now:musName(),artist:files?'Your songs':st.n+' \u00b7 '+st.by,album:'Windshield HUD',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.playbackState=on?'playing':'paused';
+  }catch(x){}}
+}
+function musDuck(on){mu.duck=on;try{mu.a.volume=on?.25:1}catch(x){}} // the guide's voice talks over the music
+function musList(open){
+  const L=$('mList');if(open==null)open=L.hidden;L.hidden=!open;$('mSrc').setAttribute('aria-expanded',String(open));
+  if(!open){poke();return}
+  clearTimeout(hideT);
+  L.replaceChildren(...STATIONS.map(s=>{const b=document.createElement('button');b.className='mb2'+(!mu.useFiles&&s.id===S.station?' on':'');b.textContent=s.n;
+    b.onclick=()=>{S.station=s.id;mu.useFiles=false;mu.retry=0;save();musLoad();musPlay();musList(false)};return b}));
+  if(mu.files.length){const b=document.createElement('button');b.className='mb2'+(mu.useFiles?' on':'');b.textContent='Your songs ('+mu.files.length+')';
+    b.onclick=()=>{mu.useFiles=true;musLoad();musPlay();musList(false)};L.append(b)}
+  const f=document.createElement('button');f.className='mb2';f.textContent=mu.files.length?'Pick other songs…':'Your songs…';f.onclick=()=>$('mFiles').click();L.append(f);
+  const n=document.createElement('small');n.textContent='Radio streams: laut.fm, LISTEN.moe, FluxFM, Radio Paradise';L.append(n);
+}
+$('mFiles').onchange=e=>{
+  const fs=[...e.target.files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|flac|opus)$/i.test(f.name));if(!fs.length)return;
+  mu.files.forEach(f=>URL.revokeObjectURL(f.url));
+  mu.files=fs.map(f=>({url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,'')}));mu.fi=0;mu.useFiles=true;e.target.value='';
+  musLoad();musPlay();musList(false);
+};
+$('bMus').onclick=()=>{S.musUi=!S.musUi;save();$('mus').hidden=!S.musUi;$('bMus').classList.toggle('open',S.musUi);$('bMus').setAttribute('aria-expanded',String(S.musUi));if(!S.musUi)$('mList').hidden=true;poke()};
+$('mSrc').onclick=()=>musList();
+$('mPlay').onclick=()=>{if(mu.want&&!mu.a.paused)musPause();else musPlay()};
+$('mPrev').onclick=()=>musStep(-1);$('mNext').onclick=()=>musStep(1);
+$('stage').addEventListener('pointerdown',()=>{$('mList').hidden=true});
+if('mediaSession' in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(x){}};
+  h('play',musPlay);h('pause',musPause);h('stop',musPause);h('nexttrack',()=>musStep(1));h('previoustrack',()=>musStep(-1))}
+$('mus').hidden=!S.musUi;$('bMus').classList.toggle('open',!!S.musUi);$('bMus').setAttribute('aria-expanded',String(!!S.musUi));musShow();
 $('bar').addEventListener('pointerdown',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
