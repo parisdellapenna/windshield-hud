@@ -685,7 +685,14 @@ function poke(){document.body.classList.add('ctl');clearTimeout(hideT);hideT=set
 /* ---------- destination search (Photon: OpenStreetMap places, no key; nearby results first) ---------- */
 let fT=null,fSeq=0;
 const here=()=>fix?[fix.lat,fix.lon]:S.last;
-function openFind(){document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();setTimeout(()=>$('fq').focus(),60)}
+function openFind(){
+  document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();setTimeout(()=>$('fq').focus(),60);
+  // no position yet (GPS never started on this phone): ask once, so nearby places rank first
+  if(!here()&&navigator.geolocation&&!inFrame)navigator.geolocation.getCurrentPosition(p=>{
+    S.last=[+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];save();
+    const q=$('fq').value.trim();if(q.length>=3)search(q);else listRecent();
+  },()=>{},{maximumAge:600000,timeout:10000});
+}
 function closeFind(){document.body.classList.remove('find');if(mode)poke()}
 function pickDest(d){S.dest=d;S.recent=[d,...(S.recent||[]).filter(r=>r.label!==d.label)].slice(0,5);apply();closeFind()}
 function renderRes(list,msg){
