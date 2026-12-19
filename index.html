@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Windshield HUD</title>
-<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows speed, the posted speed limit, turn-by-turn directions with street names, warnings for cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map with the route in pink. Includes destination search by typing or voice, spoken directions in an anime-style or standard voice, speeding alerts, mirror-box mode and a demo drive. Similar to a car HUD navigation app.">
+<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows speed, the posted speed limit, turn-by-turn directions with street names, warnings for cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map with the route in pink. Includes destination search by typing or voice, spoken directions in an anime-style or standard voice, speeding alerts, double-image reduction and a demo drive. Similar to a car HUD navigation app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HUD">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Black is invisible in a windshield reflection, so the ground is pure black in every theme; only the HUD colour glows. */
 :root{color-scheme:dark;--hud:#fff;--warn:#ff5247;--panel:#0e0f12;--line:#2a2d34;--ink:#f3f4f6;--mute:#9ba1ab}
@@ -33,7 +35,7 @@ button,input{font:inherit;color:inherit}
 <style>
 #stage{position:fixed;inset:0;background:#000;overflow:hidden}
 #hud{position:absolute;left:50%;top:50%;container:hud/size;color:var(--hud)}
-#wrap{position:absolute;inset:0;display:grid;grid-template-rows:47fr 53fr} /* map panel 15% larger than v2 */
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:45fr 55fr} /* map gets 55% of the HUD */
 #spd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqmin 4cqmin 0}
 #tape{display:block;width:min(92%,130cqmin);height:11cqmin}
 #spdrow{display:flex;align-items:center;gap:4cqmin;margin-top:2cqmin}
@@ -51,26 +53,43 @@ button,input{font:inherit;color:inherit}
 @keyframes blink{50%{opacity:.3}}
 #unit{font:600 min(4.6cqh,8cqw)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;opacity:.85}
 #warn{display:flex;align-items:center;gap:2.4cqmin;margin-top:2.6cqmin;padding:1.4cqmin 3.2cqmin;border:max(2px,.6cqmin) solid currentColor;border-radius:99px;font:600 min(4.2cqh,7cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-#warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:calc(2.2px + var(--gw)*1.2px);stroke-linejoin:round;stroke-linecap:round}
 #warn b{font-weight:600;opacity:.85}
 #warn.near{color:var(--warn)}
 #turn{display:flex;align-items:center;gap:2.6cqmin;max-width:100%;margin-top:2.6cqmin;font:600 min(5.6cqh,9.5cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-#turn svg{width:1.4em;height:1.4em;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#turn svg{width:1.4em;height:1.4em;flex:none;fill:none;stroke:currentColor;stroke-width:calc(2.6px + var(--gw)*1.2px);stroke-linecap:round;stroke-linejoin:round}
 #turn span{overflow:hidden;text-overflow:ellipsis;opacity:.9}
 #turn[hidden]{display:none}
 #spd.nav #num{font-size:min(19cqh,34cqw)}
 #stats{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:1cqmin 5cqmin;margin-top:2.4cqmin;font:500 min(3.4cqh,5.6cqw)/1 'Barlow Condensed',sans-serif;opacity:.75;white-space:nowrap}
-#mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%);mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%)}
+#mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(closest-side at 50% 56%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 56%,#000 80%,transparent 100%)}
 #mapBox canvas,#tint{position:absolute;inset:0;width:100%;height:100%}
+/* double-image (ghost) reduction: each glass face reflects the screen, so thicker strokes overlap their own ghost */
+#hud{--gw:0}
+body[data-ghost="1"] #hud,.g1{--gw:1}
+body[data-ghost="2"] #hud,.g2{--gw:2}
+.g0{--gw:0}
+#num,#unit,#lim,#warn,#turn,#stats,.gs{-webkit-text-stroke:calc(var(--gw)*.45cqmin) currentColor}
+#lim{border-width:calc(max(3px,.9cqmin) + var(--gw)*.6cqmin)}
+#warn{border-width:calc(max(2px,.6cqmin) + var(--gw)*.5cqmin)}
+body[data-ghost="2"] #stats{display:none}
+body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears into its ghost: keep just the number */
+#gpat{position:absolute;inset:0;z-index:3;background:#000;display:flex;flex-direction:column;justify-content:center;gap:7cqh;padding:4cqmin 6cqmin 24cqh}
+#gpat[hidden]{display:none}
+.gs{display:flex;align-items:center;gap:4cqmin;font:600 min(4.6cqh,6.6cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.gs i{font-style:normal;opacity:.7;width:1.2em}
+.gs b{font-size:2.2em;font-weight:600}
+.gs span{display:flex;align-items:center;gap:1.5cqmin}
+.gs svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:calc(2.6px + var(--gw)*1.2px);stroke-linecap:round;stroke-linejoin:round}
 #tint{background:var(--hud);mix-blend-mode:multiply;pointer-events:none}
 #wrap.nomap{grid-template:1fr/1fr}
 #wrap.nomap #mapBox{display:none}
 @container hud (orientation:landscape){
-  #wrap{grid-template-rows:none;grid-template-columns:47fr 53fr}
+  #wrap{grid-template-rows:none;grid-template-columns:45fr 55fr}
   #spd{padding:4cqmin}
   #tape{height:12cqh;width:92%}
   #num{font-size:min(50cqh,25cqw)}
-  #spdrow.has #num{font-size:min(42cqh,19cqw)}
+  #spdrow.has #num{font-size:min(42cqh,18cqw)}
   #lim{min-width:10cqw}
   #lim small{font-size:min(4.4cqh,2.4cqw)}
   #lim b{font-size:min(15cqh,8cqw)}
@@ -80,7 +99,7 @@ button,input{font:inherit;color:inherit}
   #spd.nav #num{font-size:min(36cqh,17cqw)}
   #spd.nav #tape{height:10cqh}
   #stats{font-size:min(5.6cqh,3cqw)}
-  #mapBox{-webkit-mask:radial-gradient(circle min(51.75cqh,26.5cqw) at 50% 52%,#000 66%,transparent 99%);mask:radial-gradient(circle min(51.75cqh,26.5cqw) at 50% 52%,#000 66%,transparent 99%)}
+  #mapBox{-webkit-mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%)}
 }
 </style>
 <div id="stage" aria-label="Heads-up display">
@@ -96,8 +115,22 @@ button,input{font:inherit;color:inherit}
     <section id="mapBox" aria-hidden="true">
       <canvas id="tiles"></canvas><div id="tint"></div><canvas id="vec"></canvas>
     </section>
-  </div></div>
+  </div>
+  <div id="gpat" hidden>
+    <div class="gs g0"><i>A</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
+    <div class="gs g1"><i>B</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
+    <div class="gs g2"><i>C</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
+  </div>
+  </div>
 </div>
+
+<style>
+#gbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:none;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(0,0,0,.85)}
+body.gtest #gbar{display:flex}
+body.gtest #bar{opacity:0!important;pointer-events:none!important}
+#gbar p{flex:1 0 100%;text-align:center;margin:0;color:var(--mute);font-size:14px}
+</style>
+<div id="gbar"><p>Look at the reflection. Which row reads as one clean image?</p><button class="b" data-gp="0">A</button><button class="b" data-gp="1">B</button><button class="b" data-gp="2">C</button><button class="b on" id="gDone">Done</button></div>
 
 <style>
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:28px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(0,0,0,.9) 32%);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -116,6 +149,7 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
   <button class="b" id="bMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
+  <button class="b" id="bFull">Full screen</button>
   <button class="b" id="bStop">Stop</button>
   <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom · Routing © OSRM</small>
 </div>
@@ -131,7 +165,8 @@ body.run #start{display:none}
 .card li{margin:4px 0}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .go .b{min-height:52px;font-size:17px}
-#bDest0{width:100%;margin-top:10px}
+#bDest0,#bFull0{width:100%;margin-top:10px}
+#bFull[hidden],#bFull0[hidden]{display:none}
 #err{color:#ff8a80;margin:12px 0 0;font-size:15px}
 #err:empty{display:none}
 .note{background:#15171c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:#c7ccd4;margin:12px 0 0}
@@ -165,8 +200,23 @@ body.run #start{display:none}
   <p class="hint" id="a2hs" hidden>Tip: add this page to your Home Screen so it opens full screen.</p>
   <div class="go"><button class="b on" id="bGps">Start GPS</button><button class="b" id="bDemo">Demo drive</button></div>
   <button class="b" id="bDest0">Search destination</button>
+  <button class="b" id="bFull0">Full screen</button>
   <p class="hint" id="destNow"></p>
   <p id="err" role="status"></p>
+</div></div>
+
+<style>
+#a2{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.8)}
+#a2[hidden]{display:none}
+#a2 h2{font:600 32px/1.05 'Barlow Condensed',sans-serif;margin:0 0 6px}
+#a2 ol{margin:10px 0 16px;padding-left:20px}
+#a2 li{margin:6px 0}
+</style>
+<div id="a2" hidden role="dialog" aria-label="Full screen"><div class="card">
+  <h2>Full screen</h2>
+  <p class="hint" id="a2t"></p>
+  <ol id="a2s"></ol>
+  <button class="b on" id="a2x">Got it</button>
 </div></div>
 
 <style>
@@ -195,6 +245,15 @@ body.sheet #sheet{transform:none;visibility:visible}
   <div class="sh"><h2>Settings</h2><button class="b on" id="bClose">Done</button></div>
   <div class="row"><h3>HUD color</h3><div id="sw" class="seg"></div><p class="hint">White reflects brightest in daylight; green and amber are easier on the eyes at night.</p></div>
   <div class="row"><h3>Units</h3><div class="seg"><button class="b" data-u="mph">mph</button><button class="b" data-u="kmh">km/h</button></div></div>
+  <div class="row"><h3>Speedometer</h3>
+    <label class="chk"><input type="checkbox" id="motion"> Use the motion sensor so slowing down shows right away</label>
+    <p class="hint">Blends GPS with the phone's motion sensor. It works out which way the phone faces during your first minute or two of driving; the status line says when it's on.</p>
+  </div>
+  <div class="row"><h3>Double image</h3>
+    <div class="seg"><button class="b" data-gh="0">Off</button><button class="b" data-gh="1">Bold</button><button class="b" data-gh="2">Extra bold</button></div>
+    <button class="b" id="gCheck">Ghost check</button>
+    <p class="hint">Both faces of the windshield glass reflect the screen, so you see a faint second copy. Bolder lines overlap their own ghost and read as one. The real cure is a HUD reflector film on the glass.</p>
+  </div>
   <div class="row"><h3>Placement</h3>
     <div class="seg"><button class="b" data-p="dash">On the dash</button><button class="b" data-p="box">Mirror box</button></div>
     <button class="b" id="bRot2">Rotate</button>
@@ -271,7 +330,7 @@ const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:''};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
@@ -490,6 +549,8 @@ function apply(){
   for(const k of['wCam','wRail','wInc','wChime','nightOn','voice'])$(k).checked=S[k];
   $('nightB').value=S.nightB;
   document.querySelectorAll('[data-vs]').forEach(b=>b.classList.toggle('on',b.dataset.vs===S.vstyle));
+  document.body.dataset.ghost=S.ghost;document.querySelectorAll('[data-gh]').forEach(b=>b.classList.toggle('on',+b.dataset.gh===S.ghost));
+  $('motion').checked=S.motion;
   if($('voiceName').options.length)$('voiceName').value=S.voiceName;
   if(document.activeElement!==$('ttKey'))$('ttKey').value=S.tt;
   $('mapOn').checked=S.map;$('boost').value=S.boost;$('dim').value=S.dim;
@@ -501,12 +562,13 @@ function apply(){
 /* ---------- drawing ---------- */
 function drawTape(){
   const c=$('tape'),w=c.width,h=c.height;if(!w||!h)return;
-  const g=c.getContext('2d'),col=COL[S.color],ppd=w/120,hd=hD,lw=Math.max(1.5,h*.05);
+  const g=c.getContext('2d'),col=COL[S.color],ppd=w/120,hd=hD,G=1+S.ghost*.6,lw=Math.max(1.5,h*.05)*G;
   g.clearRect(0,0,w,h);
   g.strokeStyle=g.fillStyle=col;g.lineWidth=lw;g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
-  g.font=`600 ${Math.round(h*.4)}px "Barlow Condensed",sans-serif`;
+  g.font=`${S.ghost?800:600} ${Math.round(h*.4)}px "Barlow Condensed",sans-serif`;
   for(let d=Math.ceil((hd-62)/5)*5;d<=hd+62;d+=5){
     const x=w/2+(d-hd)*ppd,n=((d%360)+360)%360,big=n%45===0,mid=n%15===0;
+    if(S.ghost&&!mid)continue; // fewer, thicker ticks when fighting the double image
     g.globalAlpha=Math.max(0,1-Math.abs(d-hd)/64);
     g.beginPath();g.moveTo(x,lw);g.lineTo(x,lw+h*(big?.3:mid?.2:.11));g.stroke();
     if(big&&Math.abs(x-w/2)>h*1.25)g.fillText(CARD[n/45],x,h*.72); // labels hide behind the readout box instead of peeking out
@@ -532,9 +594,9 @@ function drawMap(){
   const t=T.getContext('2d'),v=V.getContext('2d'),col=COL[S.color],ox=w/2,oy=h*.62,cs=Math.min(w,h);
   t.clearRect(0,0,w,h);v.clearRect(0,0,w,h);
   if(disp){
-    const mph=spd*2.237,za=mph<20?17:mph<40?16.3:mph<60?15.6:15;
+    const mph=spd*2.237,za=mph<20?16:mph<40?15.3:mph<60?14.6:14; // one zoom step wider than before, to show more around you
     zD+=(Math.max(11,Math.min(18,za+S.zoomOff))-zD)*.04;
-    const tz=Math.min(16,Math.floor(zD)),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc;
+    const tz=Math.min(16,Math.floor(zD)),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc*(1+S.ghost*.6);
     t.save();t.translate(ox,oy);t.rotate(-hD*R);t.scale(sc,sc);
     if(!blocked()){
       const x0=Math.floor((cx-rad)/TS),x1=Math.floor((cx+rad)/TS),y0=Math.floor((cy-rad)/TS),y1=Math.floor((cy+rad)/TS);
@@ -600,17 +662,89 @@ function frame(now){
   if(now-lastFrame<30)return; // ~30 fps keeps the phone cooler on a sunny dash
   lastFrame=now;
   if(fix){
-    const dt=fix.spd>.5?Math.min(1.5,(now-fix.at)/1000):0,hh=fix.hdg*R,d=fix.spd*dt;
+    const est=speedNow(now);spd+=(est-spd)*.35;if(Math.abs(est-spd)<.05)spd=est;
+    const dt=spd>.5?Math.min(1.5,(now-fix.at)/1000):0,hh=fix.hdg*R,d=(fix.spd+spd)/2*dt; // distance since the fix, at the speeds we actually had
     const pl=fix.lat+d*Math.cos(hh)/111320,po=fix.lon+d*Math.sin(hh)/(111320*Math.cos(fix.lat*R));
     if(!disp||hav(disp.lat,disp.lon,pl,po)>300)disp={lat:pl,lon:po};
     else{disp.lat+=(pl-disp.lat)*.25;disp.lon+=(po-disp.lon)*.25}
-    spd+=(fix.spd-spd)*.2;if(Math.abs(fix.spd-spd)<.05)spd=fix.spd;
     const dh=((hT-hD+540)%360)-180;hD=(hD+dh*.15+360)%360;
     const n=$('num'),txt=String(Math.round(spd*U[S.units].v));
     if(n.textContent!==txt)n.textContent=txt;
-    n.classList.toggle('stale',mode==='gps'&&now-fix.at>6000);
+    n.classList.toggle('stale',mode==='gps'&&now-fix.at>6000&&(!M.has||M.jit>=.25));
   }
   drawTape();drawMap();
+}
+
+/* ---------- speed: GPS blended with the motion sensor, so slowing down shows at once ---------- */
+// GPS gives speed about once a second and a little late; the motion sensor feels braking instantly but drifts.
+// Between GPS fixes the sensor carries the speed; each fix pulls it back on course.
+const LATS=[0,.25,.5,.75,1];
+let M={has:false,on:false};
+function motionReset(){M={has:M.has,on:M.on,u:[0,0],R:LATS.map(()=>({sxx:0,sxy:0,syy:0,sxd:0,syd:0,sdd:0})),cnt:0,ok:false,cx:0,cy:0,cum:[],lastVg:null,lastT:0,v:0,hist:[],lat:.5,ax:0,ay:0,gx:0,gy:0,jit:0,t:0}}
+motionReset();
+function onMotion(e){
+  const now=performance.now(),dt=M.t?Math.min(.1,(now-M.t)/1000):0;M.t=now;if(!dt)return;
+  const a=e.acceleration,g=e.accelerationIncludingGravity;let x,y;
+  if(a&&a.x!=null){x=a.x;y=a.y}
+  else if(g&&g.x!=null){M.gx+=(g.x-M.gx)*Math.min(1,dt/8);M.gy+=(g.y-M.gy)*Math.min(1,dt/8);x=g.x-M.gx;y=g.y-M.gy} // take out the slow tilt part
+  else return;
+  M.has=true;
+  const k=Math.min(1,dt/.25);M.ax+=(x-M.ax)*k;M.ay+=(y-M.ay)*k;      // smooth out road buzz
+  M.jit+=(Math.hypot(x-M.ax,y-M.ay)-M.jit)*Math.min(1,dt/1.5);        // vibration level: parked or rolling
+  M.cx+=M.ax*dt;M.cy+=M.ay*dt;M.cum.push([now,M.cx,M.cy]);if(M.cum.length>300)M.cum.shift(); // running sums, to line up with late GPS
+  if(M.ok&&S.motion&&mode==='gps'){
+    M.v=Math.max(0,M.v+(M.u[0]*M.ax+M.u[1]*M.ay)*dt);
+    M.hist.push([now,M.v]);if(M.hist.length>240)M.hist.shift();
+  }
+}
+const cumAt=t=>{const c=M.cum;if(!c.length||c[0][0]>t)return null;for(let i=c.length-1;i>=0;i--)if(c[i][0]<=t)return c[i];return null};
+const histAt=t=>{const h=M.hist;for(let i=h.length-1;i>=0;i--)if(h[i][0]<=t)return h[i][1];return h.length?h[0][1]:null};
+function fuseFix(vg,now){
+  // learn which way the car's nose points on the phone, and how late GPS runs: for each possible delay,
+  // fit GPS change in speed against the phone's summed acceleration over the same (shifted) second; keep the best fit
+  if(M.lastVg!=null&&now-M.lastT>400&&now-M.lastT<2500){
+    const dv=vg-M.lastVg,f=.97;if(Math.abs(dv)>.8)M.cnt++;
+    let best=null;
+    LATS.forEach((L,i)=>{
+      const A=cumAt(now-L*1000),B=cumAt(M.lastT-L*1000);if(!A||!B)return;
+      const X=A[1]-B[1],Y=A[2]-B[2],r=M.R[i];
+      r.sxx=r.sxx*f+X*X;r.sxy=r.sxy*f+X*Y;r.syy=r.syy*f+Y*Y;r.sxd=r.sxd*f+X*dv;r.syd=r.syd*f+Y*dv;r.sdd=r.sdd*f+dv*dv;
+      const a=r.sxx+.2,b=r.sxy,c=r.syy+.2,det=a*c-b*b;if(det<=1e-6)return;
+      const ux=(c*r.sxd-b*r.syd)/det,uy=(a*r.syd-b*r.sxd)/det;
+      const sse=r.sdd-2*(ux*r.sxd+uy*r.syd)+ux*ux*r.sxx+2*ux*uy*r.sxy+uy*uy*r.syy,r2=r.sdd>0?1-sse/r.sdd:0;
+      if(!best||r2>best.r2)best={i,ux,uy,r2,m:Math.hypot(ux,uy),sdd:r.sdd};
+    });
+    if(best){
+      M.u=[best.ux,best.uy];M.lat=LATS[best.i];
+      const was=M.ok;M.ok=M.cnt>=5&&best.sdd>6&&best.r2>.6&&best.m>.6&&best.m<1.6;
+      if(M.ok&&!was){M.v=vg;M.hist=[]}
+    }
+  }
+  M.lastVg=vg;M.lastT=now;
+  if(!(M.ok&&S.motion)){M.v=vg;return}
+  // a GPS speed describes a moment already past: correct the estimate from that moment on
+  const t0=now-M.lat*1000,p=histAt(t0),res=p==null?vg-M.v:vg-p,K=.6;
+  M.v=Math.max(0,M.v+K*res);
+  for(const h of M.hist)if(h[0]>=t0)h[1]=Math.max(0,h[1]+K*res);
+  if(vg<.3&&M.jit<.25)M.v=0;
+}
+// the speed to show right now
+function speedNow(now){
+  if(!fix)return 0;
+  const age=(now-fix.at)/1000;let v;
+  if(mode==='gps'&&M.ok&&S.motion)v=M.v;
+  else v=fix.spd+Math.min(0,fix.ag||0)*Math.min(1.2,age+(mode==='gps'?.5:0))*.6; // GPS only: carry a slowdown forward a little
+  // no new fixes and the phone is still: you've stopped (iPhones pause location updates when parked)
+  if(mode==='gps'&&age>2.5&&(!M.has||M.jit<.25)){v*=Math.max(0,1-(age-2.5)/1.5);if(age>4)M.v=0}
+  return Math.max(0,v);
+}
+function askMotion(){
+  if(M.on)return;
+  const add=()=>{if(!M.on){addEventListener('devicemotion',onMotion);M.on=true}};
+  try{
+    if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')add()}).catch(()=>{});
+    else add();
+  }catch(e){}
 }
 
 /* ---------- position input ---------- */
@@ -630,7 +764,9 @@ function onFix(p){
   if(acc<40)S.max=Math.max(S.max,v);
   if(!trail.length||hav(...trail.at(-1),lat,lon)>4){trail.push([lat,lon]);if(trail.length>900)trail.shift()}
   if(!fix)hD=h;
-  fix={lat,lon,t,at,spd:v,hdg:h,acc};hT=h;
+  const ag=fix&&t>fix.t?Math.max(-8,Math.min(5,(v-fix.spd)/((t-fix.t)/1000))):0;
+  fix={lat,lon,t,at,spd:v,hdg:h,acc,ag:fix?(fix.ag||0)*.4+ag*.6:0};hT=h;
+  fuseFix(v,at);
   if(mode==='gps')S.last=[+lat.toFixed(3),+lon.toFixed(3)];
   refreshRoad(lat,lon,h,v);refreshInc(lat,lon);
   if(v>1.5||cur===null){
@@ -640,7 +776,7 @@ function onFix(p){
     else if(++miss>=3){cur=null;posted=null;roadName=''}
   }
   showLimit();
-  status(mode==='demo'?'Demo drive · simulated position, sample limits and incidents':'GPS \u00b1'+Math.round(acc)+' m');
+  status(mode==='demo'?'Demo drive · simulated position, sample limits and incidents':'GPS \u00b1'+Math.round(acc)+' m'+(S.motion&&M.has?(M.ok?' \u00b7 motion sensor on':' \u00b7 motion sensor learning'):''));
   alertCheck(v);
   navStep(lat,lon,v,acc);
 }
@@ -705,10 +841,11 @@ function go(m){
   fix=null;disp=null;spd=0;trail=[];$('num').textContent='--';$('err').textContent='';
   cur=null;miss=0;posted=null;roadName='';inc.items=[];inc.next=0;shown='';seen.clear();showLimit();$('warn').hidden=true;
   mode=m;document.body.classList.add('run');navReset();
+  if(m==='gps'&&S.motion)askMotion();
   try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
   try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   awake();
-  try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch(e){}
+  if(!installed())goFull(true);
   m==='gps'?gps():demo(last);
   poke();
 }
@@ -718,6 +855,30 @@ function stopAll(msg){
   if(msg)$('err').textContent=msg;
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
 }
+/* ---------- full screen ---------- */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!!navigator.standalone;
+const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFull(fromStart){
+  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(inFull()){if(!fromStart)(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(rq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){
+    try{const pr=rq.call(el,{navigationUI:'hide'});
+      // hold the current orientation so a phone lying flat doesn't keep flipping
+      const lock=()=>{try{screen.orientation?.lock?.(screen.orientation.type)?.catch?.(()=>{})}catch(e){}};
+      pr&&pr.then?pr.then(lock,()=>{if(!fromStart)howTo()}):lock();
+    }catch(e){if(!fromStart)howTo()}
+  }else if(!fromStart)howTo();
+}
+function howTo(){
+  const steps=isIOS?['Tap the Share button (the square with an arrow) in Safari.','Choose Add to Home Screen, then Add.','Open HUD from your home screen. It runs full screen, with no browser bars.']
+    :/Android/.test(navigator.userAgent)?['Tap the \u22ee menu in Chrome.','Choose Install app (or Add to Home screen).','Open HUD from your home screen. It runs full screen.']
+    :['Install this page as an app from your browser\u2019s menu, or press F11.'];
+  $('a2t').textContent=isIOS?'Safari doesn\u2019t let a web page hide its own bars, but the app version has none:':'Your browser blocked full screen here. Installing the page fixes that:';
+  $('a2s').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
+  $('a2').hidden=false;
+}
+document.addEventListener('fullscreenchange',()=>{$('bFull').textContent=inFull()?'Exit full screen':'Full screen'});
 function poke(){document.body.classList.add('ctl');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('ctl'),5000)}
 
 /* ---------- destination search (Photon: OpenStreetMap places, no key; nearby results first) ---------- */
@@ -918,12 +1079,12 @@ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{
   if(S.units===b.dataset.u)return;
   const r=U[b.dataset.u].v/U[S.units].v;S.limit=Math.round(S.limit*r/5)*5;S.tol=Math.round(S.tol*r);S.units=b.dataset.u;apply();
 });
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mirror=b.dataset.p==='dash';apply()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mirror=b.dataset.p==='dash';motionReset();apply()});
 $('bGps').onclick=()=>go('gps');$('bDemo').onclick=()=>go('demo');
 $('bStop').onclick=()=>stopAll();
-const rot=()=>{S.rot=(S.rot+90)%360;apply();poke()};
+const rot=()=>{S.rot=(S.rot+90)%360;motionReset();apply();poke()};
 $('bRot').onclick=rot;$('bRot2').onclick=rot;
-$('bMirror').onclick=()=>{S.mirror=!S.mirror;apply()};
+$('bMirror').onclick=()=>{S.mirror=!S.mirror;motionReset();apply()};
 $('bZi').onclick=()=>{S.zoomOff=Math.min(3,S.zoomOff+.5);save()};
 $('bZo').onclick=()=>{S.zoomOff=Math.max(-4,S.zoomOff-.5);save()};
 $('bSet').onclick=()=>{document.body.classList.add('sheet');clearTimeout(hideT)};
@@ -941,6 +1102,13 @@ $('dim').oninput=e=>{S.dim=+e.target.value;apply()};
 $('destClr').onclick=()=>{S.dest=null;navReset();apply()};
 $('destOpen').onclick=()=>{document.body.classList.remove('sheet');openFind()};
 $('bDest').onclick=openFind;$('bDest0').onclick=openFind;
+$('motion').onchange=e=>{S.motion=e.target.checked;if(S.motion&&mode==='gps')askMotion();save()};
+document.querySelectorAll('[data-gh]').forEach(b=>b.onclick=()=>{S.ghost=+b.dataset.gh;apply()});
+const endG=()=>{document.body.classList.remove('gtest');$('gpat').hidden=true;if(mode)poke()};
+$('gCheck').onclick=()=>{document.body.classList.remove('sheet');document.body.classList.add('gtest');$('gpat').hidden=false};
+document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{S.ghost=+b.dataset.gp;apply();endG()});
+$('gDone').onclick=endG;
+$('bFull').onclick=()=>goFull(false);$('bFull0').onclick=()=>goFull(false);$('a2x').onclick=()=>{$('a2').hidden=true};
 $('fMic').onclick=listen;$('bMic').onclick=()=>{openFind(true);listen()};
 document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{S.vstyle=b.dataset.vs;apply()});
 $('voiceName').onchange=e=>{S.voiceName=e.target.value;save()};
@@ -976,6 +1144,7 @@ function boot(d){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('a2hs').hidden=inFrame||!!standalone;
   if(!SR){$('fMic').hidden=true;$('bMic').hidden=true}
+  if(installed()){$('bFull').hidden=true;$('bFull0').hidden=true}
   try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
   navReset();apply();sizeC();requestAnimationFrame(frame);
 }
