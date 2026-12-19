@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Windshield HUD</title>
-<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows large speed digits, the posted speed limit sign, warnings for speed cameras, red-light cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map. Includes speeding alerts, mirror-box mode, night dimming and a demo drive. Similar to a car HUD speedometer app.">
+<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows large speed digits, the posted speed limit sign, warnings for speed cameras, red-light cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map. Includes destination search, speeding alerts, mirror-box mode, night dimming and a demo drive. Similar to a car HUD speedometer app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,7 +33,7 @@ button,input{font:inherit;color:inherit}
 <style>
 #stage{position:fixed;inset:0;background:#000;overflow:hidden}
 #hud{position:absolute;left:50%;top:50%;container:hud/size;color:var(--hud)}
-#wrap{position:absolute;inset:0;display:grid;grid-template-rows:54fr 46fr}
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:47fr 53fr} /* map panel 15% larger than v2 */
 #spd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqmin 4cqmin 0}
 #tape{display:block;width:min(92%,130cqmin);height:11cqmin}
 #spdrow{display:flex;align-items:center;gap:4cqmin;margin-top:2cqmin}
@@ -54,14 +54,14 @@ button,input{font:inherit;color:inherit}
 #warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 #warn b{font-weight:600;opacity:.85}
 #warn.near{color:var(--warn)}
-#stats{display:flex;gap:5cqmin;margin-top:2.4cqmin;font:500 min(3.4cqh,5.6cqw)/1 'Barlow Condensed',sans-serif;opacity:.75;white-space:nowrap}
+#stats{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:1cqmin 5cqmin;margin-top:2.4cqmin;font:500 min(3.4cqh,5.6cqw)/1 'Barlow Condensed',sans-serif;opacity:.75;white-space:nowrap}
 #mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%);mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%)}
 #mapBox canvas,#tint{position:absolute;inset:0;width:100%;height:100%}
 #tint{background:var(--hud);mix-blend-mode:multiply;pointer-events:none}
 #wrap.nomap{grid-template:1fr/1fr}
 #wrap.nomap #mapBox{display:none}
 @container hud (orientation:landscape){
-  #wrap{grid-template-rows:none;grid-template-columns:54fr 46fr}
+  #wrap{grid-template-rows:none;grid-template-columns:47fr 53fr}
   #spd{padding:4cqmin}
   #tape{height:12cqh;width:92%}
   #num{font-size:min(50cqh,25cqw)}
@@ -72,7 +72,7 @@ button,input{font:inherit;color:inherit}
   #unit{font-size:min(8cqh,4cqw)}
   #warn{font-size:min(7cqh,3.6cqw)}
   #stats{font-size:min(5.6cqh,3cqw)}
-  #mapBox{-webkit-mask:radial-gradient(circle closest-side at 50% 55%,#000 66%,transparent 99%);mask:radial-gradient(circle closest-side at 50% 55%,#000 66%,transparent 99%)}
+  #mapBox{-webkit-mask:radial-gradient(circle min(51.75cqh,26.5cqw) at 50% 52%,#000 66%,transparent 99%);mask:radial-gradient(circle min(51.75cqh,26.5cqw) at 50% 52%,#000 66%,transparent 99%)}
 }
 </style>
 <div id="stage" aria-label="Heads-up display">
@@ -93,7 +93,7 @@ button,input{font:inherit;color:inherit}
 <style>
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:28px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(0,0,0,.9) 32%);opacity:0;pointer-events:none;transition:opacity .25s}
 body.run.ctl #bar{opacity:1;pointer-events:auto}
-body.sheet #bar{opacity:0;pointer-events:none}
+body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
 #status,#src{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
 #attr{flex:1 0 100%;text-align:center;color:#6b717b;font-size:13px}
 </style>
@@ -104,6 +104,7 @@ body.sheet #bar{opacity:0;pointer-events:none}
   <button class="b" id="bRot">Rotate 0°</button>
   <button class="b" id="bZo" aria-label="Zoom map out">−</button>
   <button class="b" id="bZi" aria-label="Zoom map in">+</button>
+  <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bStop">Stop</button>
   <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom</small>
@@ -120,6 +121,7 @@ body.run #start{display:none}
 .card li{margin:4px 0}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .go .b{min-height:52px;font-size:17px}
+#bDest0{width:100%;margin-top:10px}
 #err{color:#ff8a80;margin:12px 0 0;font-size:15px}
 #err:empty{display:none}
 .note{background:#15171c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:#c7ccd4;margin:12px 0 0}
@@ -152,6 +154,8 @@ body.run #start{display:none}
   <p class="note" id="frameNote" hidden>Inside Claude, location, map tiles and road data are blocked, so Demo drive is how to preview it here. For live GPS, open your hosted copy of this page on your phone.</p>
   <p class="hint" id="a2hs" hidden>Tip: add this page to your Home Screen so it opens full screen.</p>
   <div class="go"><button class="b on" id="bGps">Start GPS</button><button class="b" id="bDemo">Demo drive</button></div>
+  <button class="b" id="bDest0">Search destination</button>
+  <p class="hint" id="destNow"></p>
   <p id="err" role="status"></p>
 </div></div>
 
@@ -173,7 +177,7 @@ body.sheet #sheet{transform:none;visibility:visible}
 .rng{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1 1 240px;min-height:44px}
 .rng input[type=range]{flex:1;accent-color:#fff}
 #limit,#tol{width:80px}
-#destQ,#ttKey{flex:1 1 220px}
+#ttKey{flex:1 1 220px}
 #sheet input[type=number],#sheet input[type=text],#sheet input[type=password]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings"><div class="in">
@@ -210,11 +214,31 @@ body.sheet #sheet{transform:none;visibility:visible}
     <p class="hint">The map zooms out on its own as you speed up. Turn up Road glow if streets look faint on the glass.</p>
   </div>
   <div class="row"><h3>Destination</h3>
-    <input type="text" id="destQ" placeholder="Address, or lat, lon" autocomplete="off">
-    <button class="b" id="destSet">Set</button><button class="b" id="destClr">Clear</button>
+    <button class="b" id="destOpen">Search destination</button><button class="b" id="destClr">Clear</button>
     <p class="hint" id="destMsg"></p>
   </div>
   <div class="row"><h3>Trip</h3><span id="tripTxt"></span><button class="b" id="resetTrip">Reset trip</button></div>
+</div></div>
+
+<style>
+#find{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;background:var(--panel);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.find #find{display:flex}
+#find .in{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+#fq{width:100%;min-height:52px;font-size:18px;background:#000;border:1px solid var(--line);border-radius:12px;padding:0 14px;-webkit-user-select:text;user-select:text}
+#fmsg{color:var(--mute);font-size:14px;margin:0}
+#fmsg:empty{display:none}
+#fres{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#fres button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:56px;text-align:left;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
+#fres b{font-weight:600;font-size:17px}
+#fres small{grid-column:1;color:var(--mute);font-size:14px}
+#fres i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--mute);font-size:14px}
+</style>
+<div id="find" role="dialog" aria-label="Search destination"><div class="in">
+  <div class="sh"><h2>Where to?</h2><button class="b on" id="fClose">Done</button></div>
+  <input type="search" id="fq" placeholder="Search a place or address" autocomplete="off" enterkeyhint="search" aria-label="Search a place or address">
+  <p id="fmsg"></p>
+  <ul id="fres"></ul>
+  <button class="b" id="fClear">Clear destination</button>
 </div></div>
 
 <script>
@@ -224,7 +248,7 @@ const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
@@ -443,7 +467,8 @@ function apply(){
   $('nightB').value=S.nightB;
   if(document.activeElement!==$('ttKey'))$('ttKey').value=S.tt;
   $('mapOn').checked=S.map;$('boost').value=S.boost;$('dim').value=S.dim;
-  $('destMsg').textContent=S.dest?'Pointing to '+S.dest.label:'No destination set. The heading tape and map will point to one once you add it.';
+  $('destMsg').textContent=S.dest?'Going to '+S.dest.label:'No destination set. The heading tape and map will point to one once you add it.';
+  $('destNow').textContent=S.dest?'Destination: '+S.dest.label:'';
   showLimit();fit();save();
 }
 
@@ -575,6 +600,7 @@ function onFix(p){
   if(!trail.length||hav(...trail.at(-1),lat,lon)>4){trail.push([lat,lon]);if(trail.length>900)trail.shift()}
   if(!fix)hD=h;
   fix={lat,lon,t,at,spd:v,hdg:h,acc};hT=h;
+  if(mode==='gps')S.last=[+lat.toFixed(3),+lon.toFixed(3)];
   refreshRoad(lat,lon,h,v);refreshInc(lat,lon);
   if(v>1.5||cur===null){
     const b=road.ways.length?snap(lat,lon,h):null;
@@ -656,19 +682,35 @@ function stopAll(msg){
 }
 function poke(){document.body.classList.add('ctl');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('ctl'),5000)}
 
-/* ---------- destination ---------- */
-async function setDest(){
-  const q=$('destQ').value.trim(),m=$('destMsg');if(!q)return;
-  const ll=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
-  if(ll&&Math.abs(+ll[1])<=90&&Math.abs(+ll[2])<=180){
-    S.dest={lat:+ll[1],lon:+ll[2],label:(+ll[1]).toFixed(4)+', '+(+ll[2]).toFixed(4)};return apply();
+/* ---------- destination search (Photon: OpenStreetMap places, no key; nearby results first) ---------- */
+let fT=null,fSeq=0;
+const here=()=>fix?[fix.lat,fix.lon]:S.last;
+function openFind(){document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();setTimeout(()=>$('fq').focus(),60)}
+function closeFind(){document.body.classList.remove('find');if(mode)poke()}
+function pickDest(d){S.dest=d;S.recent=[d,...(S.recent||[]).filter(r=>r.label!==d.label)].slice(0,5);apply();closeFind()}
+function renderRes(list,msg){
+  const ul=$('fres'),h=here();ul.replaceChildren();$('fmsg').textContent=msg||'';
+  for(const d of list){
+    const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),a=document.createElement('small'),i=document.createElement('i');
+    n.textContent=d.label;a.textContent=d.sub||'';i.textContent=h?fmtD(hav(h[0],h[1],d.lat,d.lon)):'';
+    b.append(n,i,a);b.onclick=()=>pickDest({lat:d.lat,lon:d.lon,label:d.label,sub:d.sub||''});li.append(b);ul.append(li);
   }
-  m.textContent='Looking up…';
+}
+const listRecent=()=>renderRes(S.recent||[],(S.recent||[]).length?'Recent':'Type a place, business or address. Places near you come first.');
+async function search(q){
+  const seq=++fSeq,ll=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if(ll&&Math.abs(+ll[1])<=90&&Math.abs(+ll[2])<=180){renderRes([{lat:+ll[1],lon:+ll[2],label:(+ll[1]).toFixed(4)+', '+(+ll[2]).toFixed(4),sub:'Coordinates'}]);return}
+  const h=here();$('fmsg').textContent='Searching\u2026';
   try{
-    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));
-    const j=await r.json();if(!j[0])throw 0;
-    S.dest={lat:+j[0].lat,lon:+j[0].lon,label:String(j[0].display_name).split(',').slice(0,3).join(',')};apply();
-  }catch(e){m.textContent='Couldn’t find that address from here. Paste coordinates instead, like 40.7484, -73.9857 (long-press a spot in your maps app to copy them).'}
+    const r=await fetch('https://photon.komoot.io/api/?limit=8&lang=en&q='+encodeURIComponent(q)+(h?'&lat='+h[0].toFixed(3)+'&lon='+h[1].toFixed(3):''));
+    const j=await r.json();if(seq!==fSeq)return;
+    const list=(j.features||[]).map(f=>{
+      const p=f.properties||{},c=f.geometry?.coordinates||[],street=[p.housenumber,p.street].filter(Boolean).join(' ');
+      const label=String(p.name||street||p.city||q),sub=[p.name?street:'',p.city||p.county,p.state,p.country&&p.country!=='United States'?p.country:''].filter(Boolean).join(', ');
+      return c.length===2?{lat:+c[1],lon:+c[0],label,sub}:null;
+    }).filter(Boolean);
+    renderRes(list,list.length?'':'No matches. Try adding the city.');
+  }catch(e){if(seq===fSeq)renderRes([],inFrame?'Search is blocked inside Claude. It works in your hosted copy.':'Couldn\u2019t search right now. Check your connection, or paste coordinates like 40.7484, -73.9857.')}
 }
 
 /* ---------- controls ---------- */
@@ -698,17 +740,21 @@ $('ttSave').onclick=()=>{S.tt=$('ttKey').value.trim();dataSt.tt='';inc.next=0;in
 $('mapOn').onchange=e=>{S.map=e.target.checked;apply()};
 $('boost').oninput=e=>{S.boost=+e.target.value;apply()};
 $('dim').oninput=e=>{S.dim=+e.target.value;apply()};
-$('destSet').onclick=setDest;$('destQ').onkeydown=e=>{if(e.key==='Enter')setDest()};
-$('destClr').onclick=()=>{S.dest=null;$('destQ').value='';apply()};
+$('destClr').onclick=()=>{S.dest=null;apply()};
+$('destOpen').onclick=()=>{document.body.classList.remove('sheet');openFind()};
+$('bDest').onclick=openFind;$('bDest0').onclick=openFind;
+$('fClose').onclick=closeFind;$('fClear').onclick=()=>{S.dest=null;apply();closeFind()};
+$('fq').oninput=e=>{clearTimeout(fT);const q=e.target.value.trim();if(q.length<3){fSeq++;listRecent();return}fT=setTimeout(()=>search(q),350)};
+$('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);const q=e.target.value.trim();if(q)search(q);e.target.blur()}};
 $('resetTrip').onclick=()=>{S.trip=0;S.max=0;trail=[];save()};
 $('stage').addEventListener('pointerdown',poke);$('bar').addEventListener('pointerdown',poke);
-addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('sheet')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
 setInterval(()=>{
   const parts=[];
   if(roadName)parts.push(roadName.length>24?roadName.slice(0,23)+'…':roadName);
   parts.push('Trip '+fmtD(S.trip));
-  if(S.dest&&disp)parts.push('Dest '+fmtD(hav(disp.lat,disp.lon,S.dest.lat,S.dest.lon)));
+  if(S.dest&&disp){const n=S.dest.label;parts.push((n.length>18?n.slice(0,17)+'…':n)+' '+fmtD(hav(disp.lat,disp.lon,S.dest.lat,S.dest.lon)))}
   $('stats').replaceChildren(...parts.map(p=>{const s=document.createElement('span');s.textContent=p;return s}));
   $('tripTxt').textContent=fmtD(S.trip)+' \u00b7 top speed '+Math.round(S.max*U[S.units].v)+' '+U[S.units].s;
   showWarn();
