@@ -306,7 +306,6 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
   <button class="b" id="bZi" aria-label="Zoom map in">+</button>
   <button class="b" id="bMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="b" id="bText" aria-label="Text by voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
-  <button class="b" id="bPol" aria-label="Report police"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3v5.5c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5V5.5z"/><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></button>
   <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bFull">Full screen</button>
@@ -450,15 +449,6 @@ body.sheet #sheet{transform:none;visibility:visible}
     <button class="b" id="destOpen">Search destination</button><button class="b" id="destClr">Clear</button>
     <p class="hint" id="destMsg"></p>
   </div>
-  <div class="row"><h3>Police reports</h3>
-    <label class="chk"><input type="checkbox" id="wPol"> Warn me about reported police</label>
-    <p class="hint" id="spotTxt" style="flex:1 0 100%"></p><button class="b" id="spotClr">Clear my spots</button>
-    <div class="seg" style="flex:1 0 100%"><input type="text" id="nick" placeholder="Your name for friends" maxlength="24" autocomplete="off" aria-label="Your name for friends"></div>
-    <div class="seg" id="grpOff" style="flex:1 0 100%"><button class="b" id="grpNew">Start a group</button><input type="text" id="grpCode" placeholder="Group code or invite link" autocomplete="off" aria-label="Group code or invite link" style="flex:1 1 180px"><button class="b" id="grpJoin">Join</button></div>
-    <div class="seg" id="grpOn" hidden style="flex:1 0 100%;align-items:center"><span id="grpName" style="flex:1 1 auto;font-weight:600"></span><button class="b" id="grpShare">Invite friends</button><button class="b" id="grpLeave">Leave</button></div>
-    <p class="hint" id="grpMsg"></p>
-    <p class="hint">Tap the badge button, or tap the mic and say “report police.” Every spot you report is saved on this phone, and you’re warned when you drive toward it again. In a group, your friends’ reports show up for an hour. Groups run through free public MQTT servers (HiveMQ and EMQX). Each report is locked with your group’s code, so only people with the code can read it, and old reports are cleared after two hours.</p>
-  </div>
   <div class="row"><h3>Texting</h3>
     <div id="favList"></div>
     <div class="seg" style="flex:1 0 100%"><input type="text" id="favName" placeholder="Name, the way you’ll say it" autocomplete="off" aria-label="Contact name"><input type="tel" id="favNum" placeholder="Phone number" autocomplete="off" aria-label="Phone number"><button class="b" id="favAdd">Add</button><button class="b" id="favPick" hidden>From contacts</button></div>
@@ -473,7 +463,7 @@ body.sheet #sheet{transform:none;visibility:visible}
     <div id="nvRow" class="seg" hidden><select id="nvVoice" aria-label="Natural voice"><option value="af_heart">Heart · warm</option><option value="af_bella">Bella · bright</option><option value="af_nicole">Nicole · soft</option><option value="af_sky">Sky · light</option><option value="bf_emma">Emma · British</option></select></div>
     <button class="b" id="vTest">Test voice</button>
     <p class="hint" id="nvMsg"></p>
-    <p class="hint">Natural voice sounds like a real person. It downloads once (about 90 MB, use Wi‑Fi), then works offline. If it isn’t ready in time for a turn, your phone’s voice says it instead. Phone voices: on iPhone, the ones marked Premium or Enhanced sound best; download them in Settings, Accessibility, Spoken Content, Voices.</p>
+    <p class="hint">Natural voice sounds like a real person. It downloads once (about 90 MB, use Wi‑Fi), then works offline. If it isn’t ready in time for a turn, your phone’s voice says it instead. Your phone\u2019s own music keeps playing: the phone voice lowers it for a moment while it talks. On iPhone the natural voice and the mic can pause it; press play on your steering wheel to bring it back. Phone voices: on iPhone, the ones marked Premium or Enhanced sound best; download them in Settings, Accessibility, Spoken Content, Voices.</p>
   </div>
   <div class="row"><h3>Trip</h3><span id="tripTxt"></span><button class="b" id="resetTrip">Reset trip</button></div>
 </div></div>
@@ -507,11 +497,14 @@ body.find #find{display:flex}
 <script>
 {
 const $=id=>document.getElementById(id);
+// your phone's own music (Bluetooth, Spotify, Apple Music) keeps playing: our sounds mix in instead of taking over
+let musOn=false;
+const amb=()=>{if(musOn)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}};amb();
 const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false,favs:[],wPol:true,spots:[],grp:'',nick:''};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false,favs:[]};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 if(S.guide==null)S.guide=S.girl?'hoshi':'';
@@ -662,26 +655,23 @@ const ICO={
   closed:'<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
   ice:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>',
   lines:'<path d="M3 8h18M5 12h14M3 16h18"/>',
-  waves:'<path d="M3 10c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>',
-  pol:'<path d="M12 2.5l8 3v5.5c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5V5.5z"/><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/>',
+  waves:'<path d="M3 10c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>'
 };
 // kind: [label, icon, warn within metres]; numbers are TomTom incident categories
 const WK={cam:['Speed camera','cam',700],red:['Red-light camera','light',400],rail:['Railroad crossing','rail',350],
   0:['Incident','warn',1500],1:['Crash','warn',2500],2:['Fog','lines',3000],3:['Hazard','warn',2000],4:['Heavy rain','waves',3000],5:['Ice','ice',3000],6:['Slow traffic','jam',2500],
-  7:['Lane closed','cone',2000],8:['Road closed','closed',3000],9:['Road work','cone',2000],10:['Strong wind','lines',3000],11:['Flooding','waves',3000],14:['Stalled vehicle','warn',1500],pol:['Police','pol',1500],spot:['Police spot','pol',900]};
+  7:['Lane closed','cone',2000],8:['Road closed','closed',3000],9:['Road work','cone',2000],10:['Strong wind','lines',3000],11:['Flooding','waves',3000],14:['Stalled vehicle','warn',1500]};
 function pickWarning(){
   if(!fix||!disp)return null;
   const lat=disp.lat,lon=disp.lon,h=fix.hdg;let best=null;
-  const consider=(k,a,b,id,at)=>{
+  const consider=(k,a,b,id)=>{
     const m=WK[k];if(!m)return;
     const d=hav(lat,lon,a,b);if(d>m[2])return;
     if(d>60){const da=Math.abs(((brg(lat,lon,a,b)-h+540)%360)-180);if(da>(d<300?40:25))return} // only what is ahead
-    if(!best||d<best.d)best={k,d,id,at};
+    if(!best||d<best.d)best={k,d,id};
   };
   for(const p of road.pts)if(p.k==='rail'?S.wRail:S.wCam)consider(p.k,p.lat,p.lon,p.id);
   if(S.wInc)for(const it of inc.items){const n=nearest(it.g,lat,lon);consider(it.k,n[0],n[1],it.id)}
-  if(S.wPol!==false){const now=Date.now();for(const r of polLive())if(!r.mine)consider('pol',r.lat,r.lon,r.id,r.at);
-    for(const sp of S.spots||[])if(now-sp.last>15*60e3)consider('spot',sp.lat,sp.lon,'s'+sp.id)} // not the spot you just reported
   return best;
 }
 function showWarn(){
@@ -689,10 +679,8 @@ function showWarn(){
   if(!w){el.hidden=true;shown='';return}
   const m=WK[w.k],key=w.id+':'+w.k;el.hidden=false;
   if(shown!==key){
-    $('wIco').innerHTML=ICO[m[1]];$('wTxt').textContent=w.k==='pol'?'Police \u00b7 '+ago(w.at):m[0];shown=key;
-    if(!seen.has(key)){seen.add(key);if(S.wChime)beep(660,1);
-      if(w.k==='pol')speak(cute('Heads up! Police reported ahead!','Police reported ahead.'),true);
-      else if(w.k==='spot')speak(cute('Careful, police like to wait around here!','Police are often here.'),true)}
+    $('wIco').innerHTML=ICO[m[1]];$('wTxt').textContent=m[0];shown=key;
+    if(!seen.has(key)){seen.add(key);if(S.wChime)beep(660,1)}
   }
   $('wDist').textContent=w.d<60?'now':fmtD(w.d);
   el.classList.toggle('near',w.d<(w.k==='rail'?150:250));
@@ -827,15 +815,13 @@ function drawMap(){
     const mk=[];
     for(const p of road.pts)if(p.k==='rail'?S.wRail:S.wCam)mk.push([p.lat,p.lon,p.k==='rail'?0:1]);
     if(S.wInc)for(const it of inc.items){const n=nearest(it.g,disp.lat,disp.lon);mk.push([n[0],n[1],2])}
-    if(S.wPol!==false){for(const r of polLive())if(!r.mine)mk.push([r.lat,r.lon,3]);for(const sp of S.spots||[])mk.push([sp.lat,sp.lon,4])} // shield: filled = live report, outline = your spot
     v.globalAlpha=.9;v.lineWidth=lw*2.5;
     for(const[a,b,s]of mk){
       let[px,py]=proj(a,b,tz);px-=cx;py-=cy;if(Math.abs(px)>rad||Math.abs(py)>rad)continue;
       const r=lw*8;v.beginPath();
       if(s===0){v.moveTo(px-r,py-r);v.lineTo(px+r,py+r);v.moveTo(px+r,py-r);v.lineTo(px-r,py+r);v.stroke()}
       else if(s===1){v.arc(px,py,r,0,7);v.stroke();v.beginPath();v.arc(px,py,r*.4,0,7);v.fill()}
-      else if(s===2){v.moveTo(px,py-r*1.2);v.lineTo(px+r,py);v.lineTo(px,py+r*1.2);v.lineTo(px-r,py);v.closePath();v.fill()}
-      else{v.moveTo(px,py-r*1.2);v.lineTo(px+r,py-r*.7);v.lineTo(px+r,py+r*.1);v.quadraticCurveTo(px+r*.8,py+r,px,py+r*1.3);v.quadraticCurveTo(px-r*.8,py+r,px-r,py+r*.1);v.lineTo(px-r,py-r*.7);v.closePath();s===3?v.fill():v.stroke()}
+      else{v.moveTo(px,py-r*1.2);v.lineTo(px+r,py);v.lineTo(px,py+r*1.2);v.lineTo(px-r,py);v.closePath();v.fill()}
     }
     v.restore();
     // north marker
@@ -1001,6 +987,7 @@ function alertCheck(v){
   $('lim').classList.toggle('over',on&&posted!=null);
 }
 function beep(f=988,n=2){
+  amb();
   try{
     actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;
     [0,.18].slice(0,n).forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.frequency.value=f;
@@ -1059,7 +1046,7 @@ function go(m){
   if(m==='gps')askMotion();
   try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
   if(S.engine==='natural'){nvUnlock();nvLoad().catch(()=>{})}
-  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  amb();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   awake();
   if(!installed())goFull(true);
   m==='gps'?gps():demo(last);
@@ -1150,7 +1137,7 @@ function listen(){
   rec.onerror=e=>{$('fmsg').textContent=/not-allowed|service-not-allowed/.test(e.error)
     ?(inFrame?'The microphone is blocked inside Claude. It works in your hosted copy.':'Microphone access is off for this page. Allow it in your browser\u2019s site settings, or use the mic key on your keyboard.')
     :e.error==='no-speech'?'Didn\u2019t catch that. Tap the mic and try again.':e.error==='aborted'?'':'Voice input stopped. Tap the mic to try again.'};
-  rec.onend=()=>{on(false);rec=null;if(POLRE.test(fin.trim())){closeFind();reportPolice();return}if(TXRE.test(fin.trim())){closeFind();txStart(fin.trim());return}const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
+  rec.onend=()=>{on(false);rec=null;amb();if(TXRE.test(fin.trim())){closeFind();txStart(fin.trim());return}const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
   try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address, or \u201ctext\u201d and a name.'}catch(e){rec=null;on(false)}
 }
 
@@ -1265,6 +1252,7 @@ function pickVoice(){
 }
 const cute=(a,b)=>S.vstyle==='std'?b:a;
 function phoneSpeak(t,queue,done){
+  amb();
   if(!window.speechSynthesis){if(done)done();return}
   try{
     if(!queue)speechSynthesis.cancel();
@@ -1396,7 +1384,7 @@ document.querySelectorAll('[data-ve]').forEach(b=>b.onclick=()=>{S.engine=b.data
 $('nvVoice').onchange=e=>{S.nvVoice=e.target.value;save();if(NV.tts)nvGen(cute('Hi! I\'ll be your guide today.','Voice changed.')).catch(()=>{})};
 document.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>setGuide(b.dataset.gd));
 
-$('vTest').onclick=()=>{nvUnlock();if(S.engine==='natural'&&!NV.tts)nvLoad().catch(()=>{});const o=S.voice;S.voice=true;speak(cute('Hi! I\'ll be your guide today. In a quarter mile, turn right onto Main Street!','In a quarter mile, turn right onto Main Street.'));S.voice=o};
+$('vTest').onclick=()=>{if(S.engine==='natural')nvUnlock();if(S.engine==='natural'&&!NV.tts)nvLoad().catch(()=>{});const o=S.voice;S.voice=true;speak(cute('Hi! I\'ll be your guide today. In a quarter mile, turn right onto Main Street!','In a quarter mile, turn right onto Main Street.'));S.voice=o};
 $('fClose').onclick=closeFind;$('fClear').onclick=()=>{S.dest=null;navReset();apply();closeFind()};
 $('fq').oninput=e=>{clearTimeout(fT);const q=e.target.value.trim();if(q.length<3){fSeq++;listRecent();return}fT=setTimeout(()=>search(q),350)};
 $('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);const q=e.target.value.trim();if(q)search(q);e.target.blur()}};
@@ -1480,11 +1468,11 @@ function musLoad(){
   musShow();
 }
 function musPlay(){
-  mu.want=true;if(!mu.a.getAttribute('src'))musLoad();
+  mu.want=true;musOn=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!mu.a.getAttribute('src'))musLoad();
   const p=mu.a.play();if(p)p.catch(()=>{if(mu.want){mu.now='Tap play to start';musShow()}});
 }
 function musPause(){
-  mu.want=false;clearTimeout(mu.rT);mu.a.pause();
+  mu.want=false;musOn=false;amb();clearTimeout(mu.rT);mu.a.pause();
   if(!mu.useFiles){mu.a.removeAttribute('src');mu.a.load()} // radio: resume live, not from an old buffer
   musMetaStop();musShow();
 }
@@ -1587,7 +1575,7 @@ function hear(cb){
   if(rec)try{rec.abort()}catch(e){}
   let fin='',done=false;const r=new SR();rec=r;
   r.lang=navigator.language||'en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
-  const end=v=>{if(done)return;done=true;clearTimeout(to);if(rec===r)rec=null;TX.live=false;txShow();try{r.abort()}catch(e){}cb(v)};
+  const end=v=>{if(done)return;done=true;clearTimeout(to);if(rec===r)rec=null;amb();TX.live=false;txShow();try{r.abort()}catch(e){}cb(v)};
   const to=setTimeout(()=>end(fin.trim()),9000);
   r.onresult=e=>{fin='';for(const x of e.results)fin+=x[0].transcript};
   r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error))end(null)};
@@ -1667,7 +1655,7 @@ function txShow(){
   $('msgChip').classList.toggle('live',TX.live);
 }
 setInterval(()=>{if(TX.on)txShow()},1000);
-$('bText').onclick=()=>{if(TX.on)txCancel();else{nvUnlock();txStart()}};
+$('bText').onclick=()=>{if(TX.on)txCancel();else{if(S.engine==='natural')nvUnlock();txStart()}};
 $('txOpen').onclick=()=>{TX.step='ready';txOpen()};
 $('txChange').onclick=()=>{TX.tries=0;txAskMsg()};
 $('txCancel').onclick=()=>txCancel();
@@ -1682,126 +1670,6 @@ function favAdd(n,p){n=String(n||'').trim();p=String(p||'').trim();if(!n||!/\d{3
 $('favAdd').onclick=()=>{if(favAdd($('favName').value,$('favNum').value)){$('favName').value='';$('favNum').value=''}else $('favMsg').textContent='Add a name and a phone number.'};
 if(navigator.contacts&&navigator.contacts.select){$('favPick').hidden=false;$('favPick').onclick=async()=>{try{const cs=await navigator.contacts.select(['name','tel'],{multiple:true});for(const c of cs)if(c.tel&&c.tel[0])favAdd((c.name&&c.name[0])||c.tel[0],c.tel[0])}catch(e){}}}
 favRender();
-/* ---------- police reports: your own saved spots, plus live reports shared with a friends group ---------- */
-// sharing: free public MQTT servers (HiveMQ, EMQX) over a secure websocket; each report is encrypted with a key made
-// from the group code, on a topic named from it too, so only people with the code can read it
-const LIVE_MS=3600e3,BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
-const POL={reports:new Map()};
-const GRP={conns:[],key:null,base:'',gen:0,retry:0,rT:0};
-const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
-function polLive(){const now=Date.now(),out=[];for(const[k,r]of POL.reports){if(now-r.at>LIVE_MS)POL.reports.delete(k);else out.push(r)}return out}
-function polAdd(r,srv){
-  if(!r||r.t!=='police'||typeof r.id!=='string'||r.id.length>40)return;
-  const lat=+r.lat,lon=+r.lon;let at=+r.at;if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||!isFinite(at))return;
-  if(srv)at=Math.min(at,srv);at=Math.min(at,Date.now());
-  if(Date.now()-at>LIVE_MS||POL.reports.has(r.id))return;
-  POL.reports.set(r.id,{id:r.id,lat,lon,at,by:String(r.by||'').slice(0,24),mine:(S.myIds||[]).includes(r.id)});polStatus(); // your own reports come back from the server too
-}
-// a tiny MQTT 3.1.1 client: connect, subscribe, publish (retained, so friends who connect later still get recent reports)
-const mqTE=new TextEncoder(),mqTD=new TextDecoder();
-const mqStr=s=>{const b=mqTE.encode(s);return[b.length>>8,b.length&255,...b]};
-const mqLen=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;o.push(d)}while(n);return o};
-const mqPkt=(h,body)=>{const b=body instanceof Uint8Array?body:Uint8Array.from(body),l=mqLen(b.length),o=new Uint8Array(1+l.length+b.length);o[0]=h;o.set(l,1);o.set(b,1+l.length);return o};
-const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
-function mqOpen(url,gen){
-  const ws=new WebSocket(url,'mqtt');ws.binaryType='arraybuffer';
-  const c={ws,url,ok:false,closing:false};let buf=new Uint8Array(0),ping=0;
-  ws.onopen=()=>ws.send(mqPkt(0x10,[...mqStr('MQTT'),4,2,0,60,...mqStr('whud'+rid())]));
-  ws.onmessage=e=>{
-    const n=new Uint8Array(e.data),b=new Uint8Array(buf.length+n.length);b.set(buf);b.set(n,buf.length);buf=b;
-    for(;;){
-      if(buf.length<2)break;let m=1,len=0,i=1,done=false;
-      while(i<buf.length){const d=buf[i++];len+=(d&127)*m;m*=128;if(!(d&128)){done=true;break}}
-      if(!done||buf.length<i+len)break;
-      const h=buf[0],body=buf.slice(i,i+len);buf=buf.slice(i+len);
-      if(h>>4===2&&body[1]===0&&gen===GRP.gen){ // connected: listen for this group's reports
-        c.ok=true;GRP.retry=0;ws.send(mqPkt(0x82,[0,1,...mqStr(GRP.base+'/r/+'),0]));
-        ping=setInterval(()=>{try{ws.send(Uint8Array.of(0xc0,0))}catch(x){}},40000);polStatus();
-      }else if(h>>4===3){const tl=(body[0]<<8)|body[1];let off=2+tl;if((h>>1)&3)off+=2;grpRecv(mqTD.decode(body.slice(2,2+tl)),body.slice(off))}
-    }
-  };
-  ws.onerror=()=>{};
-  ws.onclose=()=>{clearInterval(ping);c.ok=false;GRP.conns=GRP.conns.filter(x=>x!==c);polStatus();if(!c.closing&&gen===GRP.gen)grpRetry()};
-  return c;
-}
-async function grpRecv(topic,payload){
-  if(payload.length<29||!GRP.key)return; // empty = a cleared report
-  try{
-    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},GRP.key,payload.slice(12)),r=JSON.parse(mqTD.decode(pt));
-    if(r.id!==topic.split('/').pop())return;
-    if(Date.now()-r.at>2*LIVE_MS)grpPub(topic,new Uint8Array(0)); // tidy up old reports for everyone
-    else polAdd(r,Date.now());
-  }catch(e){} // not ours or tampered with: ignore
-}
-function grpPub(topic,payload){let n=0;for(const c of GRP.conns)if(c.ok)try{c.ws.send(mqPkt(0x31,[...mqStr(topic),...payload]));n++}catch(e){}return n}
-async function grpSend(r){
-  if(!GRP.key)return 0;
-  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},GRP.key,mqTE.encode(JSON.stringify(r))));
-  const p=new Uint8Array(12+ct.length);p.set(iv);p.set(ct,12);
-  return grpPub(GRP.base+'/r/'+r.id,p);
-}
-function grpClose(){GRP.gen++;clearTimeout(GRP.rT);GRP.rT=0;for(const c of GRP.conns){c.closing=true;try{c.ws.send(Uint8Array.of(0xe0,0));c.ws.close()}catch(e){}}GRP.conns=[];GRP.key=null}
-async function grpConnect(){
-  grpClose();polStatus();if(!S.grp)return;
-  const gen=GRP.gen,code=S.grp;
-  try{
-    const t=new Uint8Array(await crypto.subtle.digest('SHA-256',mqTE.encode('whud-topic|'+code)));
-    const k=await crypto.subtle.digest('SHA-256',mqTE.encode('whud-key|'+code));
-    const key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']);
-    if(gen!==GRP.gen)return;
-    GRP.base='whud/'+hex(t).slice(0,32);GRP.key=key;
-    GRP.conns=BROKERS.map(u=>mqOpen(u,gen));
-  }catch(e){}
-  polStatus();
-}
-function grpRetry(){ // reconnect what dropped, backing off; when the app is hidden, wait until it's back
-  if(!S.grp||GRP.rT||document.hidden)return;
-  GRP.rT=setTimeout(()=>{GRP.rT=0;if(!S.grp)return;const have=GRP.conns.map(c=>c.url);for(const u of BROKERS)if(!have.includes(u))GRP.conns.push(mqOpen(u,GRP.gen))},Math.min(60000,5000*++GRP.retry));
-}
-addEventListener('visibilitychange',()=>{if(!document.hidden&&S.grp&&!GRP.conns.some(c=>c.ok))grpConnect()});
-function reportPolice(){
-  if(!fix||!disp){speak(cute('I need your location first!','Waiting for your location.'));return}
-  const r={v:1,t:'police',id:rid(),lat:+disp.lat.toFixed(5),lon:+disp.lon.toFixed(5),h:Math.round(fix.hdg),at:Date.now(),by:(S.nick||'').trim().slice(0,24)};
-  POL.reports.set(r.id,{...r,mine:true});S.myIds=[...(S.myIds||[]).slice(-29),r.id];
-  const s=(S.spots||[]).find(x=>hav(x.lat,x.lon,r.lat,r.lon)<150);   // the same spot again: count it
-  if(s){s.n=(s.n||1)+1;s.last=r.at}else S.spots=[...(S.spots||[]),{id:r.id,lat:r.lat,lon:r.lon,n:1,last:r.at}];
-  save();polStatus();
-  if(!S.grp){speak(cute('Got it! Police spot saved!','Police spot saved.'));return}
-  grpSend(r).then(n=>speak(n?cute('Got it! Police marked, and your friends will see it!','Police reported to your group.')
-    :cute('Marked on your phone! I couldn\u2019t reach your group right now.','Saved on this phone. Couldn\u2019t reach your group.')));
-}
-function polStatus(){
-  const n=(S.spots||[]).length;$('spotTxt').textContent=n?'You\u2019ve marked '+n+' police spot'+(n>1?'s':'')+'.':'No police spots marked yet.';$('spotClr').hidden=!n;
-  $('grpOff').hidden=!!S.grp;$('grpOn').hidden=!S.grp;
-  if(S.grp){const live=polLive().filter(r=>!r.mine).length,on=GRP.conns.some(c=>c.ok);
-    $('grpName').textContent='Group '+S.grp.replace(/^hud-/,'');
-    $('grpMsg').textContent=(on?'Connected.':inFrame?'Can\u2019t connect inside Claude. It works in your hosted copy.':'Connecting\u2026')+(live?' '+live+' report'+(live>1?'s':'')+' from friends in the last hour.':'');}
-  else $('grpMsg').textContent='';
-}
-const grpOk=c=>/^[A-Za-z0-9_-]{6,64}$/.test(c);
-function grpJoin(c){c=String(c||'').trim();const m=c.match(/[#&?]g=([A-Za-z0-9_-]+)/);if(m)c=m[1];
-  if(!grpOk(c)){$('grpMsg').textContent='That code doesn\u2019t look right. Paste the whole invite link or code.';return false}
-  S.grp=c;POL.reports.clear();save();grpConnect();return true}
-const invite=()=>location.origin+location.pathname+'#g='+S.grp;
-$('grpNew').onclick=()=>{let c='hud-';const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(12));for(const x of b)c+=a[x%a.length];grpJoin(c);$('grpMsg').textContent='Group started. Tap Invite friends to send them the link.'};
-$('grpJoin').onclick=()=>{if(grpJoin($('grpCode').value))$('grpCode').value=''};
-$('grpLeave').onclick=()=>{S.grp='';save();grpClose();POL.reports.clear();polStatus()};
-$('grpShare').onclick=async()=>{const t='Join my Windshield HUD police-report group: '+invite();
-  try{if(navigator.share){await navigator.share({title:'Windshield HUD group',text:'Join my Windshield HUD police-report group',url:invite()});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(t);$('grpMsg').textContent='Invite link copied. Paste it in a text to your friends.'}catch(e){$('grpMsg').textContent=t}};
-$('nick').value=S.nick||'';$('nick').oninput=e=>{S.nick=e.target.value.slice(0,24);save()};
-$('wPol').checked=S.wPol!==false;$('wPol').onchange=e=>{S.wPol=e.target.checked;save()};
-$('spotClr').onclick=()=>{S.spots=[];save();polStatus()};
-$('bPol').onclick=()=>{nvUnlock();reportPolice();poke()};
-// an invite link opens the app with #g=CODE: offer to join
-function grpInvite(){const m=location.hash.match(/^#g=([A-Za-z0-9_-]{6,64})$/);
-  if(m){history.replaceState(null,'',location.pathname+location.search);
-    if(m[1]!==S.grp&&confirm('Join this police-report group? Your reports will be shared with everyone in it.'))grpJoin(m[1])}}
-addEventListener('hashchange',grpInvite);grpInvite();
-polStatus();if(S.grp)grpConnect();
-setInterval(()=>{if(S.grp)polStatus()},15000);
-const POLRE=/^(?:ok(?:ay)?,?\s+)?(?:report\s+(?:a\s+)?(?:police|cops?|speed\s*trap|trooper)|(?:police|cops?|speed\s*trap|trooper)(?:\s+(?:here|ahead|spotted|over there))?)\s*[.!]?$/i;
 $('bar').addEventListener('pointerdown',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
