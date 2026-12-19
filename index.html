@@ -4,17 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Windshield HUD</title>
-<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows speed, the posted speed limit, turn-by-turn directions with street names, warnings for cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map with the route in pink. Includes destination search by typing or voice, spoken directions in an anime-style or standard voice, speeding alerts, double-image reduction and a demo drive. Similar to a car HUD navigation app.">
+<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows large speed digits, the posted speed limit sign, warnings for speed cameras, red-light cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map. Includes destination search, speeding alerts, mirror-box mode, night dimming and a demo drive. Similar to a car HUD speedometer app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HUD">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* Black is invisible in a windshield reflection, so the ground is pure black in every theme; only the HUD colour glows. */
 :root{color-scheme:dark;--hud:#fff;--warn:#ff5247;--panel:#0e0f12;--line:#2a2d34;--ink:#f3f4f6;--mute:#9ba1ab}
@@ -33,193 +31,49 @@ button,input{font:inherit;color:inherit}
 <body>
 
 <style>
-#stage{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none} /* we handle pinch ourselves */
+#stage{position:fixed;inset:0;background:#000;overflow:hidden}
 #hud{position:absolute;left:50%;top:50%;container:hud/size;color:var(--hud)}
-#wrap{position:absolute;inset:0;display:grid;grid-template-rows:34fr 66fr} /* map gets 66% of the HUD */
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:47fr 53fr} /* map panel 15% larger than v2 */
 #spd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqmin 4cqmin 0}
 #tape{display:block;width:min(92%,130cqmin);height:11cqmin}
 #spdrow{display:flex;align-items:center;gap:4cqmin;margin-top:2cqmin}
-#num{font:600 min(20cqh,40cqw)/.86 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;transition:color .2s}
-#spdrow.has #num{font-size:min(16.8cqh,30.4cqw)}
+#num{font:600 min(25cqh,50cqw)/.86 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;transition:color .2s}
+#spdrow.has #num{font-size:min(21cqh,38cqw)}
 #num.warn{color:var(--warn)}
 #num.stale{opacity:.35}
-#lim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqmin;min-width:15.2cqw;padding:1.4cqmin 1.8cqmin;border:max(3px,.9cqmin) solid currentColor;border-radius:2cqmin;line-height:1}
-#lim small{font:600 min(2.1cqh,3.7cqw)/1.05 'Barlow Condensed',sans-serif;text-align:center}
-#lim b{font:600 min(7.2cqh,12.8cqw)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#lim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqmin;min-width:19cqw;padding:1.4cqmin 1.8cqmin;border:max(3px,.9cqmin) solid currentColor;border-radius:2cqmin;line-height:1}
+#lim small{font:600 min(2.6cqh,4.6cqw)/1.05 'Barlow Condensed',sans-serif;text-align:center}
+#lim b{font:600 min(9cqh,16cqw)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 #lim.round{border-radius:50%;aspect-ratio:1;padding:2cqmin;border-width:max(4px,1.4cqmin)}
 #lim.round small{display:none}
 #lim.over{color:var(--warn);animation:blink 1s steps(2) infinite}
 #lim[hidden],#warn[hidden]{display:none}
 @keyframes blink{50%{opacity:.3}}
-#unit{font:600 min(3.7cqh,6.4cqw)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;opacity:.85}
+#unit{font:600 min(4.6cqh,8cqw)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;opacity:.85}
 #warn{display:flex;align-items:center;gap:2.4cqmin;margin-top:2.6cqmin;padding:1.4cqmin 3.2cqmin;border:max(2px,.6cqmin) solid currentColor;border-radius:99px;font:600 min(4.2cqh,7cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-#warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:calc(2.2px + var(--gw)*1.2px);stroke-linejoin:round;stroke-linecap:round}
+#warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 #warn b{font-weight:600;opacity:.85}
 #warn.near{color:var(--warn)}
-#turn{display:flex;align-items:center;gap:2.6cqmin;max-width:100%;margin-top:2.6cqmin;font:600 min(5.6cqh,9.5cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-#turn svg{width:1.4em;height:1.4em;flex:none;fill:none;stroke:currentColor;stroke-width:calc(2.6px + var(--gw)*1.2px);stroke-linecap:round;stroke-linejoin:round}
-#turn span{overflow:hidden;text-overflow:ellipsis;opacity:.9}
-#turn[hidden]{display:none}
-#spd.nav #num{font-size:min(15.2cqh,27.2cqw)}
 #stats{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:1cqmin 5cqmin;margin-top:2.4cqmin;font:500 min(3.4cqh,5.6cqw)/1 'Barlow Condensed',sans-serif;opacity:.75;white-space:nowrap}
-#mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(closest-side at 50% 56%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 56%,#000 80%,transparent 100%)}
+#mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%);mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%)}
 #mapBox canvas,#tint{position:absolute;inset:0;width:100%;height:100%}
-/* double-image (ghost) reduction: each glass face reflects the screen, so thicker strokes overlap their own ghost */
-#hud{--gw:0}
-body[data-ghost="1"] #hud,.g1{--gw:1}
-body[data-ghost="2"] #hud,.g2{--gw:2}
-.g0{--gw:0}
-#num,#unit,#lim,#warn,#turn,#stats,.gs{-webkit-text-stroke:calc(var(--gw)*.45cqmin) currentColor}
-#lim{border-width:calc(max(3px,.9cqmin) + var(--gw)*.6cqmin)}
-#warn{border-width:calc(max(2px,.6cqmin) + var(--gw)*.5cqmin)}
-body[data-ghost="2"] #stats{display:none}
-body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears into its ghost: keep just the number */
-#gpat{position:absolute;inset:0;z-index:3;background:#000;display:flex;flex-direction:column;justify-content:center;gap:7cqh;padding:4cqmin 6cqmin 24cqh}
-#gpat[hidden]{display:none}
-.gs{display:flex;align-items:center;gap:4cqmin;font:600 min(4.6cqh,6.6cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-.gs i{font-style:normal;opacity:.7;width:1.2em}
-.gs b{font-size:2.2em;font-weight:600}
-.gs span{display:flex;align-items:center;gap:1.5cqmin}
-.gs svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:calc(2.6px + var(--gw)*1.2px);stroke-linecap:round;stroke-linejoin:round}
 #tint{background:var(--hud);mix-blend-mode:multiply;pointer-events:none}
 #wrap.nomap{grid-template:1fr/1fr}
 #wrap.nomap #mapBox{display:none}
 @container hud (orientation:landscape){
-  #wrap{grid-template-rows:none;grid-template-columns:34fr 66fr}
+  #wrap{grid-template-rows:none;grid-template-columns:47fr 53fr}
   #spd{padding:4cqmin}
   #tape{height:12cqh;width:92%}
-  #num{font-size:min(40cqh,20cqw)}
-  #spdrow.has #num{font-size:min(33.6cqh,14.4cqw)}
-  #lim{min-width:8cqw}
-  #lim small{font-size:min(3.5cqh,1.9cqw)}
-  #lim b{font-size:min(12cqh,6.4cqw)}
-  #unit{font-size:min(6.4cqh,3.2cqw)}
+  #num{font-size:min(50cqh,25cqw)}
+  #spdrow.has #num{font-size:min(42cqh,19cqw)}
+  #lim{min-width:10cqw}
+  #lim small{font-size:min(4.4cqh,2.4cqw)}
+  #lim b{font-size:min(15cqh,8cqw)}
+  #unit{font-size:min(8cqh,4cqw)}
   #warn{font-size:min(7cqh,3.6cqw)}
-  #turn{font-size:min(8.5cqh,4.6cqw)}
-  #spd.nav #num{font-size:min(28.8cqh,13.6cqw)}
-  #spd.nav #tape{height:10cqh}
   #stats{font-size:min(5.6cqh,3cqw)}
-  #mapBox{-webkit-mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%)}
+  #mapBox{-webkit-mask:radial-gradient(circle min(51.75cqh,26.5cqw) at 50% 52%,#000 66%,transparent 99%);mask:radial-gradient(circle min(51.75cqh,26.5cqw) at 50% 52%,#000 66%,transparent 99%)}
 }
-</style>
-<style>
-/* ---------- Hoshi, the optional anime guide (original character) ---------- */
-#mai{position:absolute;right:1.5cqw;bottom:1cqh;height:min(21cqh,36cqw);aspect-ratio:200/252;overflow:visible;pointer-events:none;z-index:2}
-#mai[hidden]{display:none}
-@container hud (orientation:landscape){#mai{height:min(40cqh,20cqw);right:1cqw}}
-#mai .o{stroke:#3a1d3a;stroke-width:2.2;stroke-linejoin:round}
-#mai .mb{transform-origin:100px 246px}
-#mai .mh{transform-origin:100px 124px}
-#mai .hair-b{transform-origin:100px 30px}
-#mai .aho{transform-origin:104px 31px}
-#mai .ma-l{transform-origin:72px 136px;transform:rotate(14deg)}
-#mai .ma-r{transform-origin:128px 136px;transform:rotate(-14deg)}
-#mai .ml-l{transform-origin:89px 198px}
-#mai .ml-r{transform-origin:111px 198px}
-#mai .eyes{transform-origin:100px 92px;animation:mBlink 4.2s infinite}
-#mai .pup{transition:transform .3s}
-#mai .blush{transform-origin:100px 104px;transition:transform .3s}
-#mai .m-open{transform-origin:100px 110px}
-#mai .hap,#mai .m-open,#mai .m-pout,#mai .fing,#mai .spk,#mai .grr{display:none}
-@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-/* cruising: a gentle sway, nothing busy while the car moves */
-#mai[data-st=ride] .mb{animation:mBob 1.8s ease-in-out infinite}
-#mai[data-st=ride] .mh{animation:mNod 3.6s ease-in-out infinite}
-#mai[data-st=ride] .aho{animation:mAho 1.8s ease-in-out infinite}
-@keyframes mBob{50%{transform:translateY(-3px) rotate(1.5deg)}}
-@keyframes mNod{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
-@keyframes mAho{50%{transform:rotate(-14deg)}}
-/* stopped: dance */
-#mai[data-st=dance] .mb{animation:mDance .9s ease-in-out infinite}
-#mai[data-st=dance] .mh{animation:mDanceH .9s ease-in-out infinite}
-#mai[data-st=dance] .ma-l{transform:rotate(150deg);animation:mWaveL .9s ease-in-out infinite}
-#mai[data-st=dance] .ma-r{transform:rotate(-40deg);animation:mWaveR .9s ease-in-out infinite}
-#mai[data-st=dance] .ml-l{animation:mKickL .9s ease-in-out infinite}
-#mai[data-st=dance] .ml-r{animation:mKickR .9s ease-in-out infinite}
-#mai[data-st=dance] .hair-b,#mai[data-st=dance] .aho{animation:mHair .45s ease-in-out infinite alternate}
-#mai[data-st=dance] .spk{display:inline;animation:mTw 1.8s ease-in-out infinite}
-@keyframes mDance{0%,100%{transform:translateY(0) rotate(-6deg)}25%{transform:translateY(-12px) rotate(0)}50%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-12px) rotate(0)}}
-@keyframes mDanceH{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
-@keyframes mWaveL{0%,100%{transform:rotate(150deg)}50%{transform:rotate(40deg)}}
-@keyframes mWaveR{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(-150deg)}}
-@keyframes mKickL{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}}
-@keyframes mKickR{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-16deg)}}
-@keyframes mHair{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-@keyframes mTw{0%,100%{opacity:.25}50%{opacity:1}}
-/* a turn is coming: lean and point at it (left/right are as you see them in the reflection) */
-#mai[data-st=left] .mb{transform:rotate(-7deg);animation:mLeanL 1.2s ease-in-out infinite}
-#mai[data-st=left] .mh{transform:rotate(-8deg)}
-#mai[data-st=left] .ma-l{transform:rotate(104deg);animation:mPointL .7s ease-in-out infinite alternate}
-#mai[data-st=left] .ma-r{transform:rotate(-22deg)}
-#mai[data-st=left] .pup{transform:translateX(-3px)}
-#mai[data-st=left] .ma-l .fing{display:inline}
-#mai[data-st=right] .mb{transform:rotate(7deg);animation:mLeanR 1.2s ease-in-out infinite}
-#mai[data-st=right] .mh{transform:rotate(8deg)}
-#mai[data-st=right] .ma-r{transform:rotate(-104deg);animation:mPointR .7s ease-in-out infinite alternate}
-#mai[data-st=right] .ma-l{transform:rotate(22deg)}
-#mai[data-st=right] .pup{transform:translateX(3px)}
-#mai[data-st=right] .ma-r .fing{display:inline}
-#mai[data-st=up] .mb{animation:mBob 1.2s ease-in-out infinite}
-#mai[data-st=up] .mh{transform:rotate(-3deg)}
-#mai[data-st=up] .ma-r{transform:rotate(-141deg);animation:mPointU .7s ease-in-out infinite alternate}
-#mai[data-st=up] .pup{transform:translateY(-2px)}
-#mai[data-st=up] .ma-r .fing{display:inline}
-#mai[data-st=spin] .mb{animation:mSpin 1.4s ease-in-out infinite}
-#mai[data-st=spin] .ma-r{transform:rotate(-140deg)}
-#mai[data-st=spin] .ma-l{transform:rotate(30deg)}
-@keyframes mLeanL{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(-7deg) translateY(-4px)}}
-@keyframes mLeanR{0%,100%{transform:rotate(7deg)}50%{transform:rotate(7deg) translateY(-4px)}}
-@keyframes mPointL{from{transform:rotate(98deg)}to{transform:rotate(112deg)}}
-@keyframes mPointR{from{transform:rotate(-98deg)}to{transform:rotate(-112deg)}}
-@keyframes mPointU{from{transform:rotate(-134deg)}to{transform:rotate(-148deg)}}
-@keyframes mSpin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
-/* the turn is now: same pose, quicker */
-#mai[data-now] .mb{animation-duration:.5s}
-#mai[data-now] .ma-l,#mai[data-now] .ma-r{animation-duration:.25s}
-/* arrived: jump for joy */
-#mai[data-st=yay] .mb{animation:mJump .7s ease-in-out infinite}
-#mai[data-st=yay] .ma-l{transform:rotate(155deg);animation:mYayL .35s ease-in-out infinite alternate}
-#mai[data-st=yay] .ma-r{transform:rotate(-155deg);animation:mYayR .35s ease-in-out infinite alternate}
-#mai[data-st=yay] .eo{display:none}
-#mai[data-st=yay] .hap{display:inline}
-#mai[data-st=yay] .m-smile{display:none}
-#mai[data-st=yay] .m-open{display:inline}
-#mai[data-st=yay] .spk{display:inline;animation:mTw .9s ease-in-out infinite}
-@keyframes mJump{0%,100%{transform:translateY(0) scale(1.04,.96)}40%{transform:translateY(-20px) scale(.97,1.03)}}
-@keyframes mYayL{from{transform:rotate(145deg)}to{transform:rotate(168deg)}}
-@keyframes mYayR{from{transform:rotate(-145deg)}to{transform:rotate(-168deg)}}
-/* over the limit: arms crossed, cheeks puffed */
-#mai[data-st=pout] .mb{animation:mShake .3s linear infinite}
-#mai[data-st=pout] .ma-l{transform:rotate(-38deg)}
-#mai[data-st=pout] .ma-r{transform:rotate(38deg)}
-#mai[data-st=pout] .blush{transform:scale(1.3)}
-#mai[data-st=pout] .m-smile{display:none}
-#mai[data-st=pout] .m-pout{display:inline}
-#mai[data-st=pout] .grr{display:inline;animation:mTw .6s ease-in-out infinite}
-#mai[data-st=pout] .pup{transform:translateY(1px)}
-@keyframes mShake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-/* talking: her mouth moves while the voice speaks */
-#mai.talk .m-smile,#mai.talk .m-pout{display:none}
-#mai.talk .m-open{display:inline;animation:mTalk .16s ease-in-out infinite alternate}
-@keyframes mTalk{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-#bGirl{position:absolute;top:0;right:max(4px,env(safe-area-inset-right));width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;opacity:.2;cursor:pointer}
-#bGirl.on{opacity:.55;color:#ff8fc8}
-</style>
-
-<style>
-/* Pip: the penguin guide (original character), same poses as Hoshi */
-#mai[data-ch=pip] .cg,#mai[data-ch=hoshi] .pg{display:none}
-#mai .pg .mh{transform-origin:100px 138px}
-#mai .pg .ma-l{transform-origin:54px 148px}
-#mai .pg .ma-r{transform-origin:146px 148px}
-#mai .pg .ml-l{transform-origin:86px 232px}
-#mai .pg .ml-r{transform-origin:114px 232px}
-#mai .pg .aho{transform-origin:130px 146px}
-#mai .pg .hair-b{transform-origin:100px 38px}
-#mai .pg .eyes{transform-origin:100px 96px}
-#mai .pg .blush{transform-origin:100px 112px}
-#mai .pg .m-open{transform-origin:100px 109px}
-#nvRow[hidden],#pvRow[hidden]{display:none}
 </style>
 <div id="stage" aria-label="Heads-up display">
   <div id="hud"><div id="wrap">
@@ -227,50 +81,33 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
       <canvas id="tape" aria-hidden="true"></canvas>
       <div id="spdrow"><div id="num" aria-live="off">--</div><div id="lim" hidden><small>SPEED<br>LIMIT</small><b id="limN">--</b></div></div>
       <div id="unit">MPH</div>
-      <div id="turn" hidden><svg id="tIco" viewBox="0 0 24 24" aria-hidden="true"></svg><b id="tDist"></b><span id="tRoad"></span></div>
       <div id="warn" hidden><svg id="wIco" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="wTxt"></span><b id="wDist"></b></div>
       <div id="stats"></div>
     </section>
     <section id="mapBox" aria-hidden="true">
       <canvas id="tiles"></canvas><div id="tint"></div><canvas id="vec"></canvas>
     </section>
-    <svg id="mai" viewBox="0 0 200 252" aria-hidden="true" hidden data-st="ride" data-ch="hoshi"><defs><linearGradient id="mIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3dff"/><stop offset=".6" stop-color="#a77bff"/><stop offset="1" stop-color="#5ee0ff"/></linearGradient></defs><g class="spk" fill="#fff6a8"><path d="M26 53Q26 62 35 62Q26 62 26 71Q26 62 17 62Q26 62 26 53Z"/><path d="M176 45Q176 52 183 52Q176 52 176 59Q176 52 169 52Q176 52 176 45Z"/><path d="M20 144Q20 150 26 150Q20 150 20 156Q20 150 14 150Q20 150 20 144Z"/><path d="M180 134Q180 142 188 142Q180 142 180 150Q180 142 172 142Q180 142 180 134Z"/><path d="M40 201Q40 206 45 206Q40 206 40 211Q40 206 35 206Q40 206 40 201Z"/></g><g class="cg"><g class="mb"><g class="ml ml-l"><rect class="o" x="82.5" y="194" width="13" height="42" rx="6" fill="#ffe3d3"/><rect x="81.5" y="224" width="15" height="12" rx="3" fill="#fff"/><ellipse class="o" cx="89" cy="240" rx="12" ry="6.5" fill="#ff4f8b"/></g><g class="ml ml-r"><rect class="o" x="104.5" y="194" width="13" height="42" rx="6" fill="#ffe3d3"/><rect x="103.5" y="224" width="15" height="12" rx="3" fill="#fff"/><ellipse class="o" cx="111" cy="240" rx="12" ry="6.5" fill="#ff4f8b"/></g><path class="o" d="M64 172Q100 182 136 172L148 202Q100 214 52 202Z" fill="#ff6fae"/><path d="M82 182L76 206M100 184V209M118 182L124 206" stroke="#e0508f" stroke-width="2" fill="none" stroke-linecap="round"/><path class="o" d="M66 130Q100 118 134 130L140 176Q100 186 60 176Z" fill="#8ff0d8"/><path d="M74 128Q100 142 126 128Q100 120 74 128Z" fill="#5fd3b8"/><path d="M93 134L91 152M107 134L109 152" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="91" cy="154" r="2.4" fill="#fff"/><circle cx="109" cy="154" r="2.4" fill="#fff"/><path d="M100 172C91 166 91 158 96.5 158C98.5 158 100 160 100 161.5C100 160 101.5 158 103.5 158C109 158 109 166 100 172Z" fill="#ff6fae"/><g class="mh"><path class="o hair-b" d="M48 80C40 38 70 16 100 16C130 16 160 38 152 80L158 122C152 132 138 132 134 122L130 104H70L66 122C62 132 48 132 42 122Z" fill="#ff8fc8"/><ellipse class="o" cx="100" cy="84" rx="45" ry="41" fill="#ffe3d3"/><g class="blush" fill="#ff7fa0" opacity=".6"><ellipse cx="71" cy="105" rx="8" ry="4.2"/><ellipse cx="129" cy="105" rx="8" ry="4.2"/></g><g class="eyes"><g class="eo"><ellipse cx="80" cy="93" rx="10.5" ry="13" fill="#fff"/><ellipse cx="120" cy="93" rx="10.5" ry="13" fill="#fff"/><g class="pup"><ellipse cx="80" cy="94" rx="9" ry="11.5" fill="url(#mIris)"/><ellipse cx="120" cy="94" rx="9" ry="11.5" fill="url(#mIris)"/><ellipse cx="80" cy="95" rx="4.5" ry="6" fill="#2a1446"/><ellipse cx="120" cy="95" rx="4.5" ry="6" fill="#2a1446"/><circle cx="76.5" cy="89" r="3.4" fill="#fff"/><circle cx="116.5" cy="89" r="3.4" fill="#fff"/><circle cx="83.5" cy="100" r="1.7" fill="#fff"/><circle cx="123.5" cy="100" r="1.7" fill="#fff"/></g><path d="M68 87Q80 75 92 86M68 87L63.5 83.5M108 86Q120 75 132 87M132 87L136.5 83.5" stroke="#3a1d3a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g></g><path class="hap" d="M70 95Q80 83 90 95M110 95Q120 83 130 95" stroke="#3a1d3a" stroke-width="3.6" fill="none" stroke-linecap="round"/><path class="m-smile" d="M94 111Q100 117 106 111" stroke="#c2456b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="m-open" d="M93 110H107Q106 120 100 120Q94 120 93 110Z" fill="#ff5a7a" stroke="#c2456b" stroke-width="1.6" stroke-linejoin="round"/><path class="m-pout" d="M95 115Q100 110 105 115" stroke="#c2456b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="o" d="M55 80C52 44 76 30 100 30C124 30 148 44 145 80L139 70L134 78L126 62L117 76L108 58L100 74L92 58L83 76L74 62L66 78L61 70Z" fill="#ff8fc8"/><path d="M74 44Q100 34 126 44" stroke="#ffd1ea" stroke-width="4" fill="none" stroke-linecap="round"/><path class="o" d="M54 74C46 98 48 120 58 132C60 116 62 100 62 84Z" fill="#ff8fc8"/><path class="o" d="M146 74C154 98 152 120 142 132C140 116 138 100 138 84Z" fill="#ff8fc8"/><path class="o aho" d="M101 31C96 18 104 6 116 10C108 12 104 18 106 31Z" fill="#ff8fc8"/><path d="M136 39l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1Z" fill="#ffe066" stroke="#e0a800" stroke-width="1.2" stroke-linejoin="round"/><path class="grr" d="M150 24q5 5 0 10M164 24q-5 5 0 10M152 22q5-5 10 0M152 36q5 5 10 0" stroke="#ff4f6d" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="ma ma-l"><path d="M72 136L72 166" stroke="#3a1d3a" stroke-width="19" stroke-linecap="round"/><path d="M72 136L72 166" stroke="#8ff0d8" stroke-width="15" stroke-linecap="round"/><path class="fing" d="M72 180L72 189" stroke="#ffe3d3" stroke-width="5.5" stroke-linecap="round"/><circle class="o" cx="72" cy="176" r="7.5" fill="#ffe3d3"/><path d="M65 167H79" stroke="#5fd3b8" stroke-width="3" stroke-linecap="round"/></g><g class="ma ma-r"><path d="M128 136L128 166" stroke="#3a1d3a" stroke-width="19" stroke-linecap="round"/><path d="M128 136L128 166" stroke="#8ff0d8" stroke-width="15" stroke-linecap="round"/><path class="fing" d="M128 180L128 189" stroke="#ffe3d3" stroke-width="5.5" stroke-linecap="round"/><circle class="o" cx="128" cy="176" r="7.5" fill="#ffe3d3"/><path d="M121 167H135" stroke="#5fd3b8" stroke-width="3" stroke-linecap="round"/></g></g></g><g class="pg"><defs><pattern id="pChk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#3a2f78"/><rect x="4" y="4" width="4" height="4" fill="#3a2f78"/></pattern></defs><g class="mb"><g class="ml ml-l"><ellipse class="o" cx="84" cy="241" rx="15" ry="7" fill="#ff9a3c"/></g><g class="ml ml-r"><ellipse class="o" cx="116" cy="241" rx="15" ry="7" fill="#ff9a3c"/></g><ellipse class="o" cx="100" cy="182" rx="54" ry="58" fill="#a594ff"/><ellipse cx="100" cy="189" rx="38" ry="46" fill="#fbfaff"/><path class="o" d="M56 132Q100 150 144 132L146 146Q100 166 54 146Z" fill="url(#pChk)"/><g class="mh"><path class="o hair-b" d="M96 38C90 22 100 13 109 17C102 21 102 28 106 38Z" fill="#7d6be0"/><circle class="o" cx="100" cy="88" r="54" fill="#a594ff"/><path d="M100 74C84 58 54 64 56 94C58 120 80 132 100 128C120 132 142 120 144 94C146 64 116 58 100 74Z" fill="#fbfaff"/><g class="blush" fill="#ff8fb1" opacity=".7"><ellipse cx="68" cy="112" rx="8" ry="4.5"/><ellipse cx="132" cy="112" rx="8" ry="4.5"/></g><g class="eyes"><g class="eo"><g class="pup"><ellipse cx="80" cy="96" rx="8.5" ry="10.5" fill="#2a2350"/><ellipse cx="120" cy="96" rx="8.5" ry="10.5" fill="#2a2350"/><circle cx="77" cy="91" r="3.2" fill="#fff"/><circle cx="117" cy="91" r="3.2" fill="#fff"/><circle cx="83" cy="101" r="1.5" fill="#fff"/><circle cx="123" cy="101" r="1.5" fill="#fff"/></g></g></g><path class="hap" d="M71 98Q80 87 89 98M111 98Q120 87 129 98" stroke="#2a2350" stroke-width="3.6" fill="none" stroke-linecap="round"/><path class="m-smile" d="M91 109Q100 119 109 109Q100 113 91 109Z" fill="#ffa53d" stroke="#c66b12" stroke-width="1.4" stroke-linejoin="round"/><g class="m-open"><path d="M90 109Q100 124 110 109Z" fill="#ff6f88"/><path d="M92 116Q100 128 108 116Q100 121 92 116Z" fill="#ffa53d" stroke="#c66b12" stroke-width="1.4" stroke-linejoin="round"/></g><path class="m-pout" d="M92 112Q100 108 108 112Q100 118 92 112Z" fill="#ffa53d" stroke="#c66b12" stroke-width="1.4" stroke-linejoin="round"/><path d="M89 107Q100 99 111 107Q100 113 89 107Z" fill="#ffb54d" stroke="#c66b12" stroke-width="1.4" stroke-linejoin="round"/></g><g class="aho"><path class="o" d="M124 144L142 144L150 180L133 183Z" fill="url(#pChk)"/></g><g class="ma ma-l"><path class="o" d="M52 146C40 160 36 186 42 204C52 194 58 172 58 152Z" fill="#8f7cf5"/></g><g class="ma ma-r"><path class="o" d="M148 146C160 160 164 186 158 204C148 194 142 172 142 152Z" fill="#8f7cf5"/></g></g></g></svg>
-  </div>
-  <div id="gpat" hidden>
-    <div class="gs g0"><i>A</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
-    <div class="gs g1"><i>B</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
-    <div class="gs g2"><i>C</i><b>47</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/></svg>0.3 mi Main</span></div>
-  </div>
-  </div>
+  </div></div>
 </div>
-
-<style>
-#gbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:none;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(0,0,0,.85)}
-body.gtest #gbar{display:flex}
-body.gtest #bar{opacity:0!important;pointer-events:none!important}
-#gbar p{flex:1 0 100%;text-align:center;margin:0;color:var(--mute);font-size:14px}
-</style>
-<div id="gbar"><p>Look at the reflection. Which row reads as one clean image?</p><button class="b" data-gp="0">A</button><button class="b" data-gp="1">B</button><button class="b" data-gp="2">C</button><button class="b on" id="gDone">Done</button></div>
 
 <style>
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:28px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(0,0,0,.9) 32%);opacity:0;pointer-events:none;transition:opacity .25s}
 body.run.ctl #bar{opacity:1;pointer-events:auto}
 body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
-#src{display:none}
-#status{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
+#status,#src{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
 #attr{flex:1 0 100%;text-align:center;color:#6b717b;font-size:13px}
 </style>
 <div id="bar">
   <span id="status">Ready</span>
   <span id="src"></span>
-  
-  <button class="b" id="bMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="b" id="bMirror">Mirror</button>
+  <button class="b" id="bRot">Rotate 0°</button>
+  <button class="b" id="bZo" aria-label="Zoom map out">−</button>
+  <button class="b" id="bZi" aria-label="Zoom map in">+</button>
   <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bStop">Stop</button>
-  <button id="bGirl" aria-label="Guide character" aria-pressed="false" title="Guide character"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" fill="currentColor"/></svg></button>
-  
-  <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom · Routing © OSRM</small>
+  <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom</small>
 </div>
 
 <style>
@@ -284,15 +121,14 @@ body.run #start{display:none}
 .card li{margin:4px 0}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .go .b{min-height:52px;font-size:17px}
-#bDest0,#bFull0{width:100%;margin-top:10px}
-#bFull[hidden],#bFull0[hidden]{display:none}
+#bDest0{width:100%;margin-top:10px}
 #err{color:#ff8a80;margin:12px 0 0;font-size:15px}
 #err:empty{display:none}
 .note{background:#15171c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:#c7ccd4;margin:12px 0 0}
 </style>
 <div id="start"><div class="card">
   <h1>Windshield HUD</h1>
-  <p class="lead">Speed, limit, turns and warnings, floating on the glass.</p>
+  <p class="lead">Speed, limit and warnings, floating on the glass.</p>
   <svg viewBox="0 0 340 150" role="img" aria-label="Side view: the phone lies flat on the dashboard and its screen reflects off the windshield into the driver's eyes">
     <path d="M118 118H300" stroke="#444" stroke-width="3"/>
     <path d="M268 118L196 22" stroke="#8fb7c4" stroke-width="4" stroke-linecap="round"/>
@@ -312,30 +148,15 @@ body.run #start{display:none}
   <ol>
     <li>Lay the phone flat on the dash, screen up, top edge toward you.</li>
     <li>Turn screen brightness all the way up.</li>
-    <li>If the reflection reads sideways or upside down, open Settings and tap Rotate until it's right.</li>
+    <li>Leave Mirror on. If the reflection reads sideways or upside down, tap Rotate until it's right.</li>
   </ol>
   <p class="hint">Shows the posted speed limit and warns you about speed cameras, red-light cameras and railroad crossings. Add a free TomTom key in Settings for crashes, hazards, road work and closures.</p>
   <p class="note" id="frameNote" hidden>Inside Claude, location, map tiles and road data are blocked, so Demo drive is how to preview it here. For live GPS, open your hosted copy of this page on your phone.</p>
   <p class="hint" id="a2hs" hidden>Tip: add this page to your Home Screen so it opens full screen.</p>
   <div class="go"><button class="b on" id="bGps">Start GPS</button><button class="b" id="bDemo">Demo drive</button></div>
   <button class="b" id="bDest0">Search destination</button>
-  <button class="b" id="bFull0">Full screen</button>
   <p class="hint" id="destNow"></p>
   <p id="err" role="status"></p>
-</div></div>
-
-<style>
-#a2{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.8)}
-#a2[hidden]{display:none}
-#a2 h2{font:600 32px/1.05 'Barlow Condensed',sans-serif;margin:0 0 6px}
-#a2 ol{margin:10px 0 16px;padding-left:20px}
-#a2 li{margin:6px 0}
-</style>
-<div id="a2" hidden role="dialog" aria-label="Full screen"><div class="card">
-  <h2>Full screen</h2>
-  <p class="hint" id="a2t"></p>
-  <ol id="a2s"></ol>
-  <button class="b on" id="a2x">Got it</button>
 </div></div>
 
 <style>
@@ -357,45 +178,22 @@ body.sheet #sheet{transform:none;visibility:visible}
 .rng input[type=range]{flex:1;accent-color:#fff}
 #limit,#tol{width:80px}
 #ttKey{flex:1 1 220px}
-#voiceName{flex:1 1 200px}
-#sheet input[type=number],#sheet input[type=text],#sheet input[type=password],#sheet select{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
+#sheet input[type=number],#sheet input[type=text],#sheet input[type=password]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings"><div class="in">
   <div class="sh"><h2>Settings</h2><button class="b on" id="bClose">Done</button></div>
+  <div class="row"><h3>HUD color</h3><div id="sw" class="seg"></div><p class="hint">White reflects brightest in daylight; green and amber are easier on the eyes at night.</p></div>
+  <div class="row"><h3>Units</h3><div class="seg"><button class="b" data-u="mph">mph</button><button class="b" data-u="kmh">km/h</button></div></div>
   <div class="row"><h3>Placement</h3>
     <div class="seg"><button class="b" data-p="dash">On the dash</button><button class="b" data-p="box">Mirror box</button></div>
-    <button class="b" id="bRot2">Rotate</button><button class="b" id="bFull">Full screen</button>
+    <button class="b" id="bRot2">Rotate</button>
     <p class="hint">On the dash, the windshield flips the picture once, so the app flips it back. In a box with a fold mirror, the two reflections cancel out and the app shows it straight; that also lets other apps, Apple Maps included, read correctly on the glass. Top of phone toward the glass: rotate to 180°. Phone sideways: 90° or 270°.</p>
   </div>
-  <div class="row"><h3>Voice</h3>
-    <label class="chk"><input type="checkbox" id="voice"> Spoken directions</label>
-    <div class="seg"><button class="b" data-ve="phone">Phone voice</button><button class="b" data-ve="natural">Natural voice</button></div>
-    <div class="seg"><button class="b" data-vs="anime">Cute</button><button class="b" data-vs="std">Standard</button></div>
-    <div id="pvRow" class="seg"><select id="voiceName" aria-label="Phone voice"></select></div>
-    <div id="nvRow" class="seg" hidden><select id="nvVoice" aria-label="Natural voice"><option value="af_heart">Heart · warm</option><option value="af_bella">Bella · bright</option><option value="af_nicole">Nicole · soft</option><option value="af_sky">Sky · light</option><option value="bf_emma">Emma · British</option></select></div>
-    <button class="b" id="vTest">Test voice</button>
-    <p class="hint" id="nvMsg"></p>
-    <p class="hint">Natural voice sounds like a real person. It downloads once (about 90 MB, use Wi‑Fi), then works offline. If it isn’t ready in time for a turn, your phone’s voice says it instead. Your phone\u2019s own music keeps playing: the phone voice lowers it for a moment while it talks. On iPhone the natural voice and the mic can pause it; press play on your steering wheel to bring it back. Phone voices: on iPhone, the ones marked Premium or Enhanced sound best; download them in Settings, Accessibility, Spoken Content, Voices.</p>
-  </div>
-  <div class="row"><h3>Guide</h3><div class="seg"><button class="b" data-gd="">Off</button><button class="b" data-gd="hoshi">Hoshi</button><button class="b" data-gd="pip">Pip the penguin</button></div><p class="hint">A little character in the corner of the display. Dances when you’re stopped, points at your turns, cheers when you arrive. Also on the faint star in the control bar.</p></div>
   <div class="row"><h3>Speed alert</h3>
     <label class="chk"><input type="checkbox" id="alertOn"> Warn when speeding</label>
     <label class="chk"><input type="checkbox" id="chime"> Chime</label>
     <label class="rng">More than <input type="number" id="tol" min="0" max="30" step="1" inputmode="numeric" aria-label="Tolerance over the posted limit"> <span class="u">mph</span> over the posted limit</label>
     <label class="rng">Where no limit is known, above <input type="number" id="limit" min="5" max="250" step="1" inputmode="numeric" aria-label="Fallback speed limit"> <span class="u">mph</span></label>
-  </div>
-  <div class="row"><h3>Units</h3><div class="seg"><button class="b" data-u="mph">mph</button><button class="b" data-u="kmh">km/h</button></div></div>
-  <details class="more"><summary>More settings</summary>
-  <div class="row"><h3>HUD color</h3><div id="sw" class="seg"></div><p class="hint">White reflects brightest in daylight; green and amber are easier on the eyes at night.</p></div>
-  <div class="row"><h3>Speedometer</h3>
-    <label class="chk"><input type="checkbox" id="motion"> Use the motion sensor so slowing down shows right away</label>
-    <label class="chk"><input type="checkbox" id="compass"> Turn the map and arrow with the phone’s compass</label>
-    <p class="hint">Blends GPS with the phone's motion sensor. It works out which way the phone faces during your first minute or two of driving; the status line says when it's on.</p>
-  </div>
-  <div class="row"><h3>Double image</h3>
-    <div class="seg"><button class="b" data-gh="0">Off</button><button class="b" data-gh="1">Bold</button><button class="b" data-gh="2">Extra bold</button></div>
-    <button class="b" id="gCheck">Ghost check</button>
-    <p class="hint">Both faces of the windshield glass reflect the screen, so you see a faint second copy. Bolder lines overlap their own ghost and read as one. The real cure is a HUD reflector film on the glass.</p>
   </div>
   <div class="row"><h3>Warnings</h3>
     <label class="chk"><input type="checkbox" id="wCam"> Speed and red-light cameras</label>
@@ -420,22 +218,14 @@ body.sheet #sheet{transform:none;visibility:visible}
     <p class="hint" id="destMsg"></p>
   </div>
   <div class="row"><h3>Trip</h3><span id="tripTxt"></span><button class="b" id="resetTrip">Reset trip</button></div>
-  </details>
 </div></div>
 
 <style>
-.more{border-top:1px solid var(--line);margin-top:6px}
-.more>summary{min-height:52px;display:flex;align-items:center;font-weight:600;font-size:17px;color:var(--mute);cursor:pointer}
 #find{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;background:var(--panel);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 body.find #find{display:flex}
 #find .in{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
-#fq{flex:1;width:100%;min-height:52px;font-size:18px;background:#000;border:1px solid var(--line);border-radius:12px;padding:0 14px;-webkit-user-select:text;user-select:text}
+#fq{width:100%;min-height:52px;font-size:18px;background:#000;border:1px solid var(--line);border-radius:12px;padding:0 14px;-webkit-user-select:text;user-select:text}
 #fmsg{color:var(--mute);font-size:14px;margin:0}
-.frow{display:flex;gap:8px}
-#fMic{min-width:52px;min-height:52px;padding:0;display:grid;place-items:center}
-#fMic.on,#bMic.on{background:#ff4fb8;border-color:#ff4fb8;color:#000;animation:blink 1s steps(2) infinite}
-#bMic{display:grid;place-items:center;padding:0 12px}
-#bMic[hidden],#fMic[hidden]{display:none}
 #fmsg:empty{display:none}
 #fres{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 #fres button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:56px;text-align:left;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -445,7 +235,7 @@ body.find #find{display:flex}
 </style>
 <div id="find" role="dialog" aria-label="Search destination"><div class="in">
   <div class="sh"><h2>Where to?</h2><button class="b on" id="fClose">Done</button></div>
-  <div class="frow"><input type="search" id="fq" placeholder="Search a place or address" autocomplete="off" enterkeyhint="search" aria-label="Search a place or address"><button class="b" id="fMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <input type="search" id="fq" placeholder="Search a place or address" autocomplete="off" enterkeyhint="search" aria-label="Search a place or address">
   <p id="fmsg"></p>
   <ul id="fres"></ul>
   <button class="b" id="fClear">Clear destination</button>
@@ -454,23 +244,22 @@ body.find #find{display:flex}
 <script>
 {
 const $=id=>document.getElementById(id);
-// your phone's own music (Bluetooth, Spotify, Apple Music) keeps playing: our sounds mix in instead of taking over
+// your phone's own music (Bluetooth, Spotify, Apple Music) keeps playing: alert chimes mix in instead of taking over
 const amb=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}};amb();
 const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
-if(S.guide==null)S.guide=S.girl?'hoshi':'';
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
 let inFrame=true;try{inFrame=self!==top}catch(e){}
 
-let mode=null,fix=null,disp=null,spd=0,hT=0,hD=0,zD=16,trail=[],watch=null,demoT=null,wake=null,actx=null,over=false,hideT=null,dpr=1,tilesOk=0,tilesBad=0,lastSave=0,lastFrame=0,zSnap=false;
+let mode=null,fix=null,disp=null,spd=0,hT=0,hD=0,zD=16,trail=[],watch=null,demoT=null,wake=null,actx=null,over=false,hideT=null,dpr=1,tilesOk=0,tilesBad=0,lastSave=0,lastFrame=0;
 let road={at:null,ways:[],pts:[],byName:{},busy:false,next:0,fail:0},cur=null,miss=0,posted=null,roadName='';
 let inc={items:[],busy:false,next:0,fail:0},shown='',seen=new Set();
-const dataSt={osm:'',tt:'',route:''};
+const dataSt={osm:'',tt:''};
 
 /* ---------- geometry ---------- */
 const hav=(a,b,c,d)=>{const x=Math.sin((c-a)*R/2),y=Math.sin((d-b)*R/2);return 12742000*Math.asin(Math.min(1,Math.sqrt(x*x+Math.cos(a*R)*Math.cos(c*R)*y*y)))};
@@ -647,8 +436,7 @@ function showLimit(){
   if(has){el.classList.toggle('round',S.units==='kmh');$('limN').textContent=Math.round(posted*U[S.units].v)}
 }
 const srcText=()=>'Speed limits & cameras: '+({ok:posted!=null?'on':'on · no posted limit here',retry:'retrying…'}[dataSt.osm]||'loading…')
-  +' · Incidents: '+(mode==='demo'&&!S.tt?'samples':!S.tt?'add a TomTom key in Settings':({ok:'on',key:'key not accepted',retry:'retrying…'}[dataSt.tt]||'loading…'))
-  +(S.dest?' · Directions: '+({ok:'on',retry:'retrying…'}[dataSt.route]||'loading…'):'');
+  +' · Incidents: '+(mode==='demo'&&!S.tt?'samples':!S.tt?'add a TomTom key in Settings':({ok:'on',key:'key not accepted',retry:'retrying…'}[dataSt.tt]||'loading…'));
 
 /* ---------- layout ---------- */
 function fit(){
@@ -669,22 +457,16 @@ function apply(){
   $('tiles').style.filter=`brightness(1.2) contrast(${S.boost*2})`;
   $('mapBox').style.opacity=S.dim;
   $('wrap').classList.toggle('nomap',!S.map);
-  
+  $('bMirror').classList.toggle('on',S.mirror);
   document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',(b.dataset.p==='dash')===S.mirror));
-  $('bRot2').textContent='Rotate · '+S.rot+'°';
+  $('bRot').textContent='Rotate '+S.rot+'°';$('bRot2').textContent='Rotate · '+S.rot+'°';
   document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===S.units));
   document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===S.color));
   $('alertOn').checked=S.alertOn;$('chime').checked=S.chime;
   for(const k of['tol','limit'])if(document.activeElement!==$(k))$(k).value=S[k];
   document.querySelectorAll('.u').forEach(e=>{e.textContent=U[S.units].s});
-  for(const k of['wCam','wRail','wInc','wChime','nightOn','voice'])$(k).checked=S[k];
+  for(const k of['wCam','wRail','wInc','wChime','nightOn'])$(k).checked=S[k];
   $('nightB').value=S.nightB;
-  document.querySelectorAll('[data-vs]').forEach(b=>b.classList.toggle('on',b.dataset.vs===S.vstyle));
-  document.body.dataset.ghost=S.ghost;document.querySelectorAll('[data-gh]').forEach(b=>b.classList.toggle('on',+b.dataset.gh===S.ghost));
-  $('motion').checked=S.motion;$('compass').checked=S.compass;
-  document.querySelectorAll('[data-ve]').forEach(b=>b.classList.toggle('on',b.dataset.ve===S.engine));$('pvRow').hidden=S.engine==='natural';$('nvRow').hidden=S.engine!=='natural';$('nvVoice').value=S.nvVoice;
-  document.querySelectorAll('[data-gd]').forEach(b=>b.classList.toggle('on',b.dataset.gd===(S.guide||'')));
-  if($('voiceName').options.length)$('voiceName').value=S.voiceName;
   if(document.activeElement!==$('ttKey'))$('ttKey').value=S.tt;
   $('mapOn').checked=S.map;$('boost').value=S.boost;$('dim').value=S.dim;
   $('destMsg').textContent=S.dest?'Going to '+S.dest.label:'No destination set. The heading tape and map will point to one once you add it.';
@@ -695,13 +477,12 @@ function apply(){
 /* ---------- drawing ---------- */
 function drawTape(){
   const c=$('tape'),w=c.width,h=c.height;if(!w||!h)return;
-  const g=c.getContext('2d'),col=COL[S.color],ppd=w/120,hd=hD,G=1+S.ghost*.6,lw=Math.max(1.5,h*.05)*G;
+  const g=c.getContext('2d'),col=COL[S.color],ppd=w/120,hd=hD,lw=Math.max(1.5,h*.05);
   g.clearRect(0,0,w,h);
   g.strokeStyle=g.fillStyle=col;g.lineWidth=lw;g.lineCap='round';g.textAlign='center';g.textBaseline='middle';
-  g.font=`${S.ghost?800:600} ${Math.round(h*.4)}px "Barlow Condensed",sans-serif`;
+  g.font=`600 ${Math.round(h*.4)}px "Barlow Condensed",sans-serif`;
   for(let d=Math.ceil((hd-62)/5)*5;d<=hd+62;d+=5){
     const x=w/2+(d-hd)*ppd,n=((d%360)+360)%360,big=n%45===0,mid=n%15===0;
-    if(S.ghost&&!mid)continue; // fewer, thicker ticks when fighting the double image
     g.globalAlpha=Math.max(0,1-Math.abs(d-hd)/64);
     g.beginPath();g.moveTo(x,lw);g.lineTo(x,lw+h*(big?.3:mid?.2:.11));g.stroke();
     if(big&&Math.abs(x-w/2)>h*1.25)g.fillText(CARD[n/45],x,h*.72); // labels hide behind the readout box instead of peeking out
@@ -727,9 +508,9 @@ function drawMap(){
   const t=T.getContext('2d'),v=V.getContext('2d'),col=COL[S.color],ox=w/2,oy=h*.62,cs=Math.min(w,h);
   t.clearRect(0,0,w,h);v.clearRect(0,0,w,h);
   if(disp){
-    const mph=spd*2.237,za=mph<20?16:mph<40?15.3:mph<60?14.6:14; // one zoom step wider than before, to show more around you
-    const zt=Math.max(9,Math.min(18,za+S.zoomOff));zD=zSnap?zt:zD+(zt-zD)*.04;zSnap=false; // follow a pinch at once, ease otherwise
-    const tz=Math.min(16,Math.floor(zD)),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc*(1+S.ghost*.6);
+    const mph=spd*2.237,za=mph<20?17:mph<40?16.3:mph<60?15.6:15;
+    zD+=(Math.max(11,Math.min(18,za+S.zoomOff))-zD)*.04;
+    const tz=Math.min(16,Math.floor(zD)),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc;
     t.save();t.translate(ox,oy);t.rotate(-hD*R);t.scale(sc,sc);
     if(!blocked()){
       const x0=Math.floor((cx-rad)/TS),x1=Math.floor((cx+rad)/TS),y0=Math.floor((cy-rad)/TS),y1=Math.floor((cy+rad)/TS);
@@ -757,15 +538,10 @@ function drawMap(){
     }
     if(S.dest){
       let[px,py]=proj(S.dest.lat,S.dest.lon,tz);px-=cx;py-=cy;
-      const L=Math.hypot(px,py),far=L>rad*2;
-      // follow line: the road route once it is in, else straight to the destination; solid, thick, pink
-      v.save();v.strokeStyle=v.fillStyle='#ff4fb8';v.globalAlpha=1;v.lineWidth=lw*7;v.beginPath();v.moveTo(0,0);
-      if(nav.line)for(let i=nav.seg;i<nav.line.length;i++){const[qx,qy]=proj(nav.line[i][0],nav.line[i][1],tz);v.lineTo(qx-cx,qy-cy)}
-      else v.lineTo(far?px*rad*2/L:px,far?py*rad*2/L:py);
-      v.stroke();
-      if(!far){v.lineWidth=lw*3.5;v.beginPath();v.arc(px,py,lw*12,0,7);v.stroke();v.beginPath();v.arc(px,py,lw*5,0,7);v.fill()}
-      const nx=nav.next?.loc;if(nx){const[qx,qy]=proj(nx[0],nx[1],tz);v.fillStyle='#fff';v.beginPath();v.arc(qx-cx,qy-cy,lw*5,0,7);v.fill()}
-      v.restore();
+      const L=Math.hypot(px,py),far=L>rad*2;if(far){px*=rad*2/L;py*=rad*2/L}
+      v.globalAlpha=.9;v.lineWidth=lw*2.5;v.setLineDash([lw*7,lw*7]);
+      v.beginPath();v.moveTo(0,0);v.lineTo(px,py);v.stroke();v.setLineDash([]);
+      if(!far){v.beginPath();v.arc(px,py,lw*10,0,7);v.stroke();v.beginPath();v.arc(px,py,lw*4,0,7);v.fill()}
     }
     // warning markers: X = railroad crossing, ring = camera, diamond = incident
     const mk=[];
@@ -795,112 +571,17 @@ function frame(now){
   if(now-lastFrame<30)return; // ~30 fps keeps the phone cooler on a sunny dash
   lastFrame=now;
   if(fix){
-    const est=speedNow(now);spd+=(est-spd)*.35;if(Math.abs(est-spd)<.05)spd=est;
-    const dt=spd>.5?Math.min(1.5,(now-fix.at)/1000):0,hh=fix.hdg*R,d=(fix.spd+spd)/2*dt; // distance since the fix, at the speeds we actually had
+    const dt=fix.spd>.5?Math.min(1.5,(now-fix.at)/1000):0,hh=fix.hdg*R,d=fix.spd*dt;
     const pl=fix.lat+d*Math.cos(hh)/111320,po=fix.lon+d*Math.sin(hh)/(111320*Math.cos(fix.lat*R));
     if(!disp||hav(disp.lat,disp.lon,pl,po)>300)disp={lat:pl,lon:po};
     else{disp.lat+=(pl-disp.lat)*.25;disp.lon+=(po-disp.lon)*.25}
+    spd+=(fix.spd-spd)*.2;if(Math.abs(fix.spd-spd)<.05)spd=fix.spd;
     const dh=((hT-hD+540)%360)-180;hD=(hD+dh*.15+360)%360;
     const n=$('num'),txt=String(Math.round(spd*U[S.units].v));
     if(n.textContent!==txt)n.textContent=txt;
-    n.classList.toggle('stale',mode==='gps'&&now-fix.at>6000&&(!M.has||M.jit>=.25));
+    n.classList.toggle('stale',mode==='gps'&&now-fix.at>6000);
   }
   drawTape();drawMap();
-}
-
-/* ---------- compass: the phone's own compass turns the map and arrow instantly, even when stopped ---------- */
-// GPS only knows your direction while you're moving, and a second late. The compass knows it right away;
-// GPS checks it while driving straight, and teaches it how the phone sits on the dash (and the local magnetic offset).
-let C={h:null,t:0,off:null,n:0};
-const compLive=()=>S.compass&&mode==='gps'&&C.h!=null&&performance.now()-C.t<1500;
-const compOff=()=>C.n>=5?C.off:(S.mirror?(S.rot+180)%360:S.rot); // until learned: on the dash the phone's top faces you
-function onOrient(e){
-  let h=null;
-  if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading; // iPhone
-  else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;                                    // Android, phone lying flat
-  if(h==null)return;
-  C.h=h;C.t=performance.now();
-  if(compLive())hT=(h+compOff()+360)%360;
-}
-function compLearn(course,prev,v){
-  if(C.h==null||performance.now()-C.t>1500||v<5||!Number.isFinite(course)||prev==null)return;
-  if(Math.abs(((course-prev+540)%360)-180)>6)return; // only while driving straight
-  const d=(course-C.h+360)%360;
-  C.off=C.off==null?d:(C.off+(((d-C.off+540)%360)-180)*.15+360)%360;C.n++;
-}
-
-/* ---------- speed: GPS blended with the motion sensor, so slowing down shows at once ---------- */
-// GPS gives speed about once a second and a little late; the motion sensor feels braking instantly but drifts.
-// Between GPS fixes the sensor carries the speed; each fix pulls it back on course.
-const LATS=[0,.25,.5,.75,1];
-let M={has:false,on:false};
-function motionReset(){C.off=null;C.n=0;M={has:M.has,on:M.on,u:[0,0],R:LATS.map(()=>({sxx:0,sxy:0,syy:0,sxd:0,syd:0,sdd:0})),cnt:0,ok:false,cx:0,cy:0,cum:[],lastVg:null,lastT:0,v:0,hist:[],lat:.5,ax:0,ay:0,gx:0,gy:0,jit:0,t:0}}
-motionReset();
-function onMotion(e){
-  const now=performance.now(),dt=M.t?Math.min(.1,(now-M.t)/1000):0;M.t=now;if(!dt)return;
-  const a=e.acceleration,g=e.accelerationIncludingGravity;let x,y;
-  if(a&&a.x!=null){x=a.x;y=a.y}
-  else if(g&&g.x!=null){M.gx+=(g.x-M.gx)*Math.min(1,dt/8);M.gy+=(g.y-M.gy)*Math.min(1,dt/8);x=g.x-M.gx;y=g.y-M.gy} // take out the slow tilt part
-  else return;
-  M.has=true;
-  const k=Math.min(1,dt/.25);M.ax+=(x-M.ax)*k;M.ay+=(y-M.ay)*k;      // smooth out road buzz
-  M.jit+=(Math.hypot(x-M.ax,y-M.ay)-M.jit)*Math.min(1,dt/1.5);        // vibration level: parked or rolling
-  M.cx+=M.ax*dt;M.cy+=M.ay*dt;M.cum.push([now,M.cx,M.cy]);if(M.cum.length>300)M.cum.shift(); // running sums, to line up with late GPS
-  if(M.ok&&S.motion&&mode==='gps'){
-    M.v=Math.max(0,M.v+(M.u[0]*M.ax+M.u[1]*M.ay)*dt);
-    M.hist.push([now,M.v]);if(M.hist.length>240)M.hist.shift();
-  }
-}
-const cumAt=t=>{const c=M.cum;if(!c.length||c[0][0]>t)return null;for(let i=c.length-1;i>=0;i--)if(c[i][0]<=t)return c[i];return null};
-const histAt=t=>{const h=M.hist;for(let i=h.length-1;i>=0;i--)if(h[i][0]<=t)return h[i][1];return h.length?h[0][1]:null};
-function fuseFix(vg,now){
-  // learn which way the car's nose points on the phone, and how late GPS runs: for each possible delay,
-  // fit GPS change in speed against the phone's summed acceleration over the same (shifted) second; keep the best fit
-  if(M.lastVg!=null&&now-M.lastT>400&&now-M.lastT<2500){
-    const dv=vg-M.lastVg,f=.97;if(Math.abs(dv)>.8)M.cnt++;
-    let best=null;
-    LATS.forEach((L,i)=>{
-      const A=cumAt(now-L*1000),B=cumAt(M.lastT-L*1000);if(!A||!B)return;
-      const X=A[1]-B[1],Y=A[2]-B[2],r=M.R[i];
-      r.sxx=r.sxx*f+X*X;r.sxy=r.sxy*f+X*Y;r.syy=r.syy*f+Y*Y;r.sxd=r.sxd*f+X*dv;r.syd=r.syd*f+Y*dv;r.sdd=r.sdd*f+dv*dv;
-      const a=r.sxx+.2,b=r.sxy,c=r.syy+.2,det=a*c-b*b;if(det<=1e-6)return;
-      const ux=(c*r.sxd-b*r.syd)/det,uy=(a*r.syd-b*r.sxd)/det;
-      const sse=r.sdd-2*(ux*r.sxd+uy*r.syd)+ux*ux*r.sxx+2*ux*uy*r.sxy+uy*uy*r.syy,r2=r.sdd>0?1-sse/r.sdd:0;
-      if(!best||r2>best.r2)best={i,ux,uy,r2,m:Math.hypot(ux,uy),sdd:r.sdd};
-    });
-    if(best){
-      M.u=[best.ux,best.uy];M.lat=LATS[best.i];
-      const was=M.ok;M.ok=M.cnt>=5&&best.sdd>6&&best.r2>.6&&best.m>.6&&best.m<1.6;
-      if(M.ok&&!was){M.v=vg;M.hist=[]}
-    }
-  }
-  M.lastVg=vg;M.lastT=now;
-  if(!(M.ok&&S.motion)){M.v=vg;return}
-  // a GPS speed describes a moment already past: correct the estimate from that moment on
-  const t0=now-M.lat*1000,p=histAt(t0),res=p==null?vg-M.v:vg-p,K=.6;
-  M.v=Math.max(0,M.v+K*res);
-  for(const h of M.hist)if(h[0]>=t0)h[1]=Math.max(0,h[1]+K*res);
-  if(vg<.3&&M.jit<.25)M.v=0;
-}
-// the speed to show right now
-function speedNow(now){
-  if(!fix)return 0;
-  const age=(now-fix.at)/1000;let v;
-  if(mode==='gps'&&M.ok&&S.motion)v=M.v;
-  else v=fix.spd+Math.min(0,fix.ag||0)*Math.min(1.2,age+(mode==='gps'?.5:0))*.6; // GPS only: carry a slowdown forward a little
-  // no new fixes and the phone is still: you've stopped (iPhones pause location updates when parked)
-  if(mode==='gps'&&age>2.5&&(!M.has||M.jit<.25)){v*=Math.max(0,1-(age-2.5)/1.5);if(age>4)M.v=0}
-  return Math.max(0,v);
-}
-function askMotion(){
-  if(M.on)return;
-  const add=()=>{if(!M.on){addEventListener('devicemotion',onMotion);addEventListener('deviceorientationabsolute',onOrient);addEventListener('deviceorientation',onOrient);M.on=true}};
-  try{
-    const DM=window.DeviceMotionEvent,DO=window.DeviceOrientationEvent;
-    if(DM&&typeof DM.requestPermission==='function')
-      Promise.all([DM.requestPermission().catch(()=>'denied'),DO&&typeof DO.requestPermission==='function'?DO.requestPermission().catch(()=>'denied'):'granted']).then(r=>{if(r.includes('granted'))add()});
-    else add();
-  }catch(e){}
 }
 
 /* ---------- position input ---------- */
@@ -920,10 +601,7 @@ function onFix(p){
   if(acc<40)S.max=Math.max(S.max,v);
   if(!trail.length||hav(...trail.at(-1),lat,lon)>4){trail.push([lat,lon]);if(trail.length>900)trail.shift()}
   if(!fix)hD=h;
-  const ag=fix&&t>fix.t?Math.max(-8,Math.min(5,(v-fix.spd)/((t-fix.t)/1000))):0;
-  compLearn(Number.isFinite(c.heading)?c.heading:NaN,fix?fix.hdg:null,v);
-  fix={lat,lon,t,at,spd:v,hdg:h,acc,ag:fix?(fix.ag||0)*.4+ag*.6:0};if(!compLive())hT=h;
-  fuseFix(v,at);
+  fix={lat,lon,t,at,spd:v,hdg:h,acc};hT=h;
   if(mode==='gps')S.last=[+lat.toFixed(3),+lon.toFixed(3)];
   refreshRoad(lat,lon,h,v);refreshInc(lat,lon);
   if(v>1.5||cur===null){
@@ -933,9 +611,8 @@ function onFix(p){
     else if(++miss>=3){cur=null;posted=null;roadName=''}
   }
   showLimit();
-  status(mode==='demo'?'Demo drive · simulated position, sample limits and incidents':'GPS \u00b1'+Math.round(acc)+' m'+(S.motion&&M.has?(M.ok?' \u00b7 motion sensor on':' \u00b7 motion sensor learning'):'')+(compLive()?(C.n>=5?' \u00b7 compass on':' \u00b7 compass learning'):''));
+  status(mode==='demo'?'Demo drive · simulated position, sample limits and incidents':'GPS \u00b1'+Math.round(acc)+' m');
   alertCheck(v);
-  navStep(lat,lon,v,acc);
 }
 function alertCheck(v){
   const x=v*U[S.units].v,lim=posted!=null?posted*U[S.units].v+ +S.tol:+S.limit,on=S.alertOn&&(over?x>lim-1:x>lim+.5);
@@ -964,20 +641,15 @@ function gps(){
   },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 }
 function demo(l){
-  let lat=l?.lat??40.758,lon=l?.lon??-73.9855,h=l?.hdg??29,v=0,turn=0,i=0,left=4,tick=0,al=0,ln=null;
+  let lat=l?.lat??40.758,lon=l?.lon??-73.9855,h=l?.hdg??29,v=0,turn=0,i=0,left=4,tick=0;
   const plan=[[0,4],[12,9],[19,10],[29,12],[22,8],[9,7],[0,3],[26,10],[31,8],[14,8]]; // [m/s, seconds]
   const step=()=>{
     if(--left<=0){i=(i+1)%plan.length;left=plan[i][1];if(Math.random()<.55)turn=Math.random()<.5?-90:90}
     v=Math.max(0,v+Math.max(-4,Math.min(2.6,plan[i][0]-v)));
-    if(nav.line&&!nav.done&&S.dest){ // with a destination, drive the route
-      if(ln!==nav.line){ln=nav.line;al=nav.along}
-      v=Math.min(v,17);al+=v;[lat,lon,h]=pointAt(al);
-    }else{
-      if(turn&&v>3&&v<17){const s=Math.sign(turn)*Math.min(Math.abs(turn),30);h+=s;turn-=s}
-      else h+=Math.sin(Date.now()/7000)*1.2;
-      h=(h+360)%360;
-      lat+=v*Math.cos(h*R)/111320;lon+=v*Math.sin(h*R)/(111320*Math.cos(lat*R));
-    }
+    if(turn&&v>3&&v<17){const s=Math.sign(turn)*Math.min(Math.abs(turn),30);h+=s;turn-=s}
+    else h+=Math.sin(Date.now()/7000)*1.2;
+    h=(h+360)%360;
+    lat+=v*Math.cos(h*R)/111320;lon+=v*Math.sin(h*R)/(111320*Math.cos(lat*R));
     // without a TomTom key, drop a sample incident 700 m ahead now and then so the warnings can be seen
     if(!S.tt&&S.wInc&&++tick%40===10){const k=[1,9,6,8,3,7][(tick/40|0)%6];inc.items=[{k,id:'demo'+tick,g:[[lat+700*Math.cos(h*R)/111320,lon+700*Math.sin(h*R)/(111320*Math.cos(lat*R))]]}]}
     onFix({coords:{latitude:lat,longitude:lon,accuracy:4,speed:v,heading:v>.5?h:NaN},timestamp:Date.now()});
@@ -998,13 +670,10 @@ function go(m){
   const last=fix;halt();
   fix=null;disp=null;spd=0;trail=[];$('num').textContent='--';$('err').textContent='';
   cur=null;miss=0;posted=null;roadName='';inc.items=[];inc.next=0;shown='';seen.clear();showLimit();$('warn').hidden=true;
-  mode=m;document.body.classList.add('run');navReset();
-  if(m==='gps')askMotion();
-  try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
-  if(S.engine==='natural'){nvUnlock();nvLoad().catch(()=>{})}
+  mode=m;document.body.classList.add('run');
   amb();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   awake();
-  if(!installed())goFull(true);
+  try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch(e){}
   m==='gps'?gps():demo(last);
   poke();
 }
@@ -1014,45 +683,21 @@ function stopAll(msg){
   if(msg)$('err').textContent=msg;
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
 }
-/* ---------- full screen ---------- */
-const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!!navigator.standalone;
-const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-function goFull(fromStart){
-  const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(inFull()){if(!fromStart)(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-  if(rq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){
-    try{const pr=rq.call(el,{navigationUI:'hide'});
-      // hold the current orientation so a phone lying flat doesn't keep flipping
-      const lock=()=>{try{screen.orientation?.lock?.(screen.orientation.type)?.catch?.(()=>{})}catch(e){}};
-      pr&&pr.then?pr.then(lock,()=>{if(!fromStart)howTo()}):lock();
-    }catch(e){if(!fromStart)howTo()}
-  }else if(!fromStart)howTo();
-}
-function howTo(){
-  const steps=isIOS?['Tap the Share button (the square with an arrow) in Safari.','Choose Add to Home Screen, then Add.','Open HUD from your home screen. It runs full screen, with no browser bars.']
-    :/Android/.test(navigator.userAgent)?['Tap the \u22ee menu in Chrome.','Choose Install app (or Add to Home screen).','Open HUD from your home screen. It runs full screen.']
-    :['Install this page as an app from your browser\u2019s menu, or press F11.'];
-  $('a2t').textContent=isIOS?'Safari doesn\u2019t let a web page hide its own bars, but the app version has none:':'Your browser blocked full screen here. Installing the page fixes that:';
-  $('a2s').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));
-  $('a2').hidden=false;
-}
-document.addEventListener('fullscreenchange',()=>{$('bFull').textContent=inFull()?'Exit full screen':'Full screen'});
 function poke(){document.body.classList.add('ctl');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('ctl'),5000)}
 
 /* ---------- destination search (Photon: OpenStreetMap places, no key; nearby results first) ---------- */
 let fT=null,fSeq=0;
 const here=()=>fix?[fix.lat,fix.lon]:S.last;
-function openFind(noFocus){
-  document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();if(noFocus!==true)setTimeout(()=>$('fq').focus(),60);
+function openFind(){
+  document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();setTimeout(()=>$('fq').focus(),60);
   // no position yet (GPS never started on this phone): ask once, so nearby places rank first
   if(!here()&&navigator.geolocation&&!inFrame)navigator.geolocation.getCurrentPosition(p=>{
     S.last=[+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];save();
     const q=$('fq').value.trim();if(q.length>=3)search(q);else listRecent();
   },()=>{},{maximumAge:600000,timeout:10000});
 }
-function closeFind(){if(rec)rec.abort();document.body.classList.remove('find');if(mode)poke()}
-function pickDest(d){S.dest=d;S.recent=[d,...(S.recent||[]).filter(r=>r.label!==d.label)].slice(0,5);navReset();apply();closeFind();if(fix)getRoute()}
+function closeFind(){document.body.classList.remove('find');if(mode)poke()}
+function pickDest(d){S.dest=d;S.recent=[d,...(S.recent||[]).filter(r=>r.label!==d.label)].slice(0,5);apply();closeFind()}
 function renderRes(list,msg){
   const ul=$('fres'),h=here();ul.replaceChildren();$('fmsg').textContent=msg||'';
   for(const d of list){
@@ -1062,9 +707,9 @@ function renderRes(list,msg){
   }
 }
 const listRecent=()=>renderRes(S.recent||[],(S.recent||[]).length?'Recent':'Type a place, business or address. Places near you come first.');
-async function search(q,auto){
+async function search(q){
   const seq=++fSeq,ll=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
-  if(ll&&Math.abs(+ll[1])<=90&&Math.abs(+ll[2])<=180){const d={lat:+ll[1],lon:+ll[2],label:(+ll[1]).toFixed(4)+', '+(+ll[2]).toFixed(4),sub:'Coordinates'};renderRes([d]);if(auto)voicePick(d);return}
+  if(ll&&Math.abs(+ll[1])<=90&&Math.abs(+ll[2])<=180){renderRes([{lat:+ll[1],lon:+ll[2],label:(+ll[1]).toFixed(4)+', '+(+ll[2]).toFixed(4),sub:'Coordinates'}]);return}
   const h=here();$('fmsg').textContent='Searching\u2026';
   try{
     const r=await fetch('https://photon.komoot.io/api/?limit=8&lang=en&q='+encodeURIComponent(q)+(h?'&lat='+h[0].toFixed(3)+'&lon='+h[1].toFixed(3):''));
@@ -1075,223 +720,7 @@ async function search(q,auto){
       return c.length===2?{lat:+c[1],lon:+c[0],label,sub}:null;
     }).filter(Boolean);
     renderRes(list,list.length?'':'No matches. Try adding the city.');
-    if(auto)list[0]?voicePick(list[0]):speak(cute('Hmm, I couldn\'t find that one. Try again?','No matches found.'));
   }catch(e){if(seq===fSeq)renderRes([],inFrame?'Search is blocked inside Claude. It works in your hosted copy.':'Couldn\u2019t search right now. Check your connection, or paste coordinates like 40.7484, -73.9857.')}
-}
-
-// spoken destination: the browser's speech recognition; when you speak, the top (nearest) match is picked
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-const clean=t=>t.trim().replace(/^(ok(ay)?,?\s+)?(please\s+)?(navigate|directions|take me|drive( me)?|go|get me|head|route me)(\s+over)?(\s+to)?\s+/i,'').replace(/[.?!]+$/,'');
-function voicePick(d){pickDest({lat:d.lat,lon:d.lon,label:d.label,sub:d.sub||''});speak(cute('Okay! Going to '+d.label+'!','Going to '+d.label+'.'))}
-function listen(){
-  const mics=[$('fMic'),$('bMic')],on=x=>mics.forEach(m=>m.classList.toggle('on',x));
-  if(!SR){$('fmsg').textContent='Voice input isn\u2019t available in this browser. Use the mic key on your keyboard instead.';return}
-  if(rec){rec.abort();return}
-  try{speechSynthesis.cancel()}catch(e){}
-  let fin='';rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}$('fq').value=t};
-  rec.onerror=e=>{$('fmsg').textContent=/not-allowed|service-not-allowed/.test(e.error)
-    ?(inFrame?'The microphone is blocked inside Claude. It works in your hosted copy.':'Microphone access is off for this page. Allow it in your browser\u2019s site settings, or use the mic key on your keyboard.')
-    :e.error==='no-speech'?'Didn\u2019t catch that. Tap the mic and try again.':e.error==='aborted'?'':'Voice input stopped. Tap the mic to try again.'};
-  rec.onend=()=>{on(false);rec=null;amb();const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
-  try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address.'}catch(e){rec=null;on(false)}
-}
-
-/* ---------- turn-by-turn directions (OSRM routing on OpenStreetMap roads, no key) ---------- */
-const OSRM=['https://router.project-osrm.org','https://routing.openstreetmap.de/routed-car'];
-let nav={},navId=0;
-function navReset(){
-  navId++;nav={line:null,cum:null,steps:[],total:0,dur:0,along:0,seg:1,off:0,busy:false,at:0,fail:0,said:{},done:false,next:null,reroute:false,pf:-1};
-  dataSt.route='';$('turn').hidden=true;$('spd').classList.remove('nav');
-}
-async function getRoute(){
-  if(!S.dest||!fix||nav.busy||Date.now()-nav.at<10000)return;
-  const id=navId,q=`/route/v1/driving/${fix.lon.toFixed(6)},${fix.lat.toFixed(6)};${S.dest.lon.toFixed(6)},${S.dest.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true`;
-  nav.busy=true;nav.at=Date.now();let rt=null;
-  for(const b of OSRM){
-    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
-    try{const j=await(await fetch(b+q,{signal:ac.signal})).json();if(j.code==='Ok'&&j.routes?.[0]){rt=j.routes[0];break}}catch(e){}finally{clearTimeout(to)}
-  }
-  if(id!==navId)return;
-  nav.busy=false;
-  if(rt)setRoute(rt);else{dataSt.route='retry';if(++nav.fail>=3)nav.at=Date.now()+50000}
-}
-function setRoute(rt){
-  const line=rt.geometry.coordinates.map(c=>[c[1],c[0]]),cum=[0];
-  for(let i=1;i<line.length;i++)cum.push(cum[i-1]+hav(line[i-1][0],line[i-1][1],line[i][0],line[i][1]));
-  const steps=[];let s=0;
-  for(const st of rt.legs?.[0]?.steps||[]){
-    const m=st.maneuver||{};
-    steps.push({at:s,type:m.type,mod:m.modifier||'',exit:m.exit,name:st.name||'',ref:st.ref||'',dest:st.destinations||'',ex:st.exits||'',loc:m.location?[m.location[1],m.location[0]]:null});
-    s+=st.distance||0;
-  }
-  const k=s?cum.at(-1)/s:1;for(const x of steps)x.at*=k; // place each turn on our own measure of the line
-  const re=nav.reroute;
-  Object.assign(nav,{line,cum,steps,total:cum.at(-1),dur:rt.duration||0,along:0,seg:1,off:0,fail:0,said:{},done:false,next:null,reroute:false,pf:-1});
-  dataSt.route='ok';
-  if(fix)navStep(fix.lat,fix.lon,fix.spd,fix.acc); // show the first turn right away, before the car moves
-  const mins=Math.max(1,Math.round(nav.dur/60));
-  speak(re?cute('Oopsie! Finding a new way for you!','Rerouting.'):cute('Yosh, let\'s go! '+spokenDist(nav.total)+', about '+mins+' minutes!','Route set, '+spokenDist(nav.total)+', about '+mins+' minutes.'),true);
-}
-// called on every position: where are we on the route, what is the next turn, is it time to say it
-function navStep(lat,lon,v,acc){
-  if(!S.dest)return;
-  if(!nav.line){getRoute();return}
-  if(nav.done)return;
-  const Ln=nav.line,C=nav.cum,kx=111320*Math.cos(lat*R),ky=110540;let best=null;
-  for(let i=Math.max(1,nav.seg-2);i<Ln.length&&C[i-1]<=nav.along+2500;i++){
-    const ax=(Ln[i-1][1]-lon)*kx,ay=(Ln[i-1][0]-lat)*ky,dx=(Ln[i][1]-Ln[i-1][1])*kx,dy=(Ln[i][0]-Ln[i-1][0])*ky,L2=dx*dx+dy*dy;
-    let t=L2?-(ax*dx+ay*dy)/L2:0;t=t<0?0:t>1?1:t;const d=Math.hypot(ax+t*dx,ay+t*dy);
-    if(!best||d<best.d)best={d,i,al:C[i-1]+t*(C[i]-C[i-1])};
-  }
-  if(!best||best.d>Math.max(45,acc*1.5)){if(v>2&&++nav.off>=3){nav.reroute=true;getRoute()}} // off the route: find a new one
-  else{nav.off=0;nav.seg=best.i;nav.along=best.al}
-  if(nav.total-nav.along<30||hav(lat,lon,S.dest.lat,S.dest.lon)<35){
-    nav.done=true;nav.next={type:'arrive',mod:'',dist:0};speak(cute('Yay! We made it'+(S.dest.label?' to '+S.dest.label:'')+'!','You have arrived'+(S.dest.label?' at '+S.dest.label:'')+'.'));
-    setTimeout(()=>{if(nav.done){nav.next=null;$('turn').hidden=true;$('spd').classList.remove('nav')}},30000);
-    return;
-  }
-  const i=nav.steps.findIndex(x=>x.type!=='depart'&&x.at>nav.along+5);if(i<0)return;
-  const st=nav.steps[i],dist=st.at-nav.along,said=nav.said[i]||0;nav.next={...st,dist,i};if(nav.pf!==i){nav.pf=i;nvPrefetch(st,v)}
-  if(said<1&&dist>160&&dist<=Math.max(320,v*22)){nav.said[i]=1;speak('In '+spokenDist(dist)+', '+instr(st).replace(/^./,c=>c.toLowerCase())+cute('!','.'))}
-  else if(said<2&&st.type!=='arrive'&&dist<=Math.max(50,v*6)){nav.said[i]=2;speak(instr(st)+cute(' now!','.'));if(!S.voice&&S.chime)beep(880,1)}
-}
-const rname=n=>n.name||n.ref||(n.dest?String(n.dest).split(',')[0]:'');
-const DIRW={left:'left',right:'right','slight left':'slightly left','slight right':'slightly right','sharp left':'sharp left','sharp right':'sharp right',straight:'straight',uturn:'U-turn'};
-function instr(n){
-  const r=rname(n),on=r?' onto '+r:'',m=n.mod;
-  switch(n.type){
-    case 'arrive':return 'Arrive at '+(S.dest?.label||'your destination');
-    case 'merge':return 'Merge'+on;
-    case 'on ramp':return 'Take the ramp'+on;
-    case 'off ramp':return 'Take the exit'+(n.ex?' '+String(n.ex).split(';')[0]:'')+on;
-    case 'fork':return 'Keep '+(m.includes('left')?'left':'right')+on;
-    case 'roundabout':case 'rotary':return 'At the roundabout, take exit '+(n.exit||1)+on;
-    case 'continue':case 'new name':case 'notification':case 'use lane':
-      if(!m||m==='straight')return 'Continue'+(r?' on '+r:'');
-      // a bend on the same road reads like a turn: fall through
-    default:
-      if(m==='uturn')return 'Make a U-turn'+(r?' onto '+r:'');
-      if(m==='straight')return 'Continue straight'+(r?' on '+r:'');
-      return 'Turn '+(DIRW[m]||m||'ahead')+on;
-  }
-}
-const TICO={up:'<path d="M12 21V4M6 10l6-6 6 6"/>',right:'<path d="M7 21v-8a4 4 0 0 1 4-4h8M15 5l4 4-4 4"/>',left:'<path d="M17 21v-8a4 4 0 0 0-4-4H5M9 5L5 9l4 4"/>',
-  bright:'<path d="M9 21v-8l7-7M11 6h5v5"/>',bleft:'<path d="M15 21v-8L8 6M13 6H8v5"/>',sright:'<path d="M8 21V6l9 9M17 9v6h-6"/>',sleft:'<path d="M16 21V6l-9 9M7 9v6h6"/>',
-  uturn:'<path d="M16 21V9a4 4 0 0 0-8 0v6M5 12l3 4 3-4"/>',round:'<circle cx="12" cy="9" r="4"/><path d="M12 13v8M15 6l3-3M18 7V3h-4"/>',
-  pin:'<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>'};
-function turnIco(n){
-  const m=n.mod||'',t=n.type;
-  if(t==='arrive')return 'pin';
-  if(t==='roundabout'||t==='rotary')return 'round';
-  return {uturn:'uturn','sharp left':'sleft','sharp right':'sright','slight left':'bleft','slight right':'bright',left:'left',right:'right'}[m]||'up';
-}
-const ABR={Street:'St',Avenue:'Ave',Road:'Rd',Boulevard:'Blvd',Drive:'Dr',Highway:'Hwy',Lane:'Ln',Court:'Ct',Place:'Pl',Parkway:'Pkwy',Trail:'Trl',Circle:'Cir',Expressway:'Expy',Freeway:'Fwy',North:'N',South:'S',East:'E',West:'W',Northeast:'NE',Northwest:'NW',Southeast:'SE',Southwest:'SW'};
-const short=s=>String(s).replace(/\b[A-Z][a-z]+\b/g,w=>ABR[w]||w);
-function spokenDist(m){
-  if(S.units==='kmh')return m<950?Math.max(50,Math.round(m/50)*50)+' meters':(m/1000).toFixed(1).replace(/\.0$/,'')+' kilometers';
-  const mi=m/1609.34;
-  if(mi<0.19)return Math.max(100,Math.round(m*3.28084/100)*100)+' feet';
-  if(mi<0.35)return 'a quarter mile';if(mi<0.65)return 'half a mile';if(mi<0.9)return 'three quarters of a mile';
-  const t=mi.toFixed(1).replace(/\.0$/,'');return t+(t==='1'?' mile':' miles');
-}
-// voices: the phone's own text-to-speech, or a natural voice (Kokoro, open source) that runs on the phone after one download
-let voices=[];
-const FEM=/samantha|karen|moira|tessa|victoria|ava|allison|susan|zira|aria|jenny|serena|fiona|nicky|zoe|evan|female|google us english/i;
-const vq=v=>(/premium/i.test(v.name)?3:/enhanced|neural|natural/i.test(v.name)?2:0)+(FEM.test(v.name)?1:0)+(/^en-us/i.test(v.lang)?.5:0);
-function loadVoices(){
-  try{voices=speechSynthesis.getVoices().filter(v=>/^(en|ja)/i.test(v.lang)).sort((a,b)=>vq(b)-vq(a))}catch(e){voices=[]}
-  const sel=$('voiceName');sel.replaceChildren(new Option('Automatic (best on this phone)',''),...voices.map(v=>new Option(v.name+' ('+v.lang+')',v.name)));sel.value=S.voiceName;
-}
-function pickVoice(){
-  return (S.voiceName&&voices.find(v=>v.name===S.voiceName))||voices.find(v=>/^en/i.test(v.lang))||null; // list is sorted best-first
-}
-const cute=(a,b)=>S.vstyle==='std'?b:a;
-function phoneSpeak(t,queue){
-  amb();
-  if(!window.speechSynthesis)return;
-  try{
-    if(!queue)speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t),v=pickVoice(),an=S.vstyle!=='std';
-    if(v){u.voice=v;u.lang=v.lang}
-    u.pitch=an?1.3:1;u.rate=an?1.08:1.03; // a lighter lift than before: high pitch is what made it sound robotic
-    u.onstart=()=>{girlTalk(Math.min(15000,t.length*85+800));musDuck(true)};u.onend=u.onerror=()=>{girlTalk(0);musDuck(false)};
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
-function speak(t,queue){
-  if(!S.voice||!t)return;
-  if(S.engine==='natural')nvSpeak(t,queue);else phoneSpeak(t,queue);
-}
-const NVOICES=[['af_heart','Heart \u00b7 warm'],['af_bella','Bella \u00b7 bright'],['af_nicole','Nicole \u00b7 soft'],['af_sky','Sky \u00b7 light'],['bf_emma','Emma \u00b7 British']];
-const NV={tts:null,loading:null,audio:new Audio(),q:[],busy:false,cache:new Map(),chain:Promise.resolve(),unlocked:false};
-NV.audio.preload='auto';
-const nvMsg=t=>{$('nvMsg').textContent=t};
-function nvUnlock(){ // iPhone only lets a page play sound it started from a tap: start this player once from a tap
-  if(NV.unlocked)return;NV.unlocked=true;
-  try{NV.audio.src='data:audio/wav;base64,UklGRuwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YcgAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';const p=NV.audio.play();if(p)p.then(()=>NV.audio.pause()).catch(()=>{NV.unlocked=false})}catch(e){NV.unlocked=false}
-}
-function nvLoad(){
-  if(NV.tts)return Promise.resolve(NV.tts);
-  if(NV.loading)return NV.loading;
-  nvMsg('Downloading natural voice\u2026');
-  NV.loading=import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
-    .then(m=>m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',
-      progress_callback:p=>{if(p.status==='progress'&&p.total>5e6)nvMsg('Downloading natural voice\u2026 '+Math.round(p.loaded/p.total*100)+'%')}}))
-    .then(t=>{NV.tts=t;nvMsg('Natural voice ready. It works offline from now on.');return t})
-    .catch(e=>{NV.loading=null;nvMsg('Couldn\u2019t load the natural voice'+(navigator.onLine===false?' (no internet)':'')+'. Your phone\u2019s voice will speak instead.');throw e});
-  return NV.loading;
-}
-// make (or reuse) the sound for a sentence; one at a time, since the model can't run two at once
-function nvGen(t){
-  const k=S.nvVoice+'|'+t;
-  if(NV.cache.has(k))return NV.cache.get(k);
-  const p=NV.chain.then(()=>nvLoad()).then(tts=>tts.generate(t,{voice:S.nvVoice})).then(a=>URL.createObjectURL(a.toBlob()));
-  NV.chain=p.catch(()=>{});
-  p.catch(()=>NV.cache.delete(k));
-  NV.cache.set(k,p);
-  if(NV.cache.size>40){const[k0,p0]=NV.cache.entries().next().value;NV.cache.delete(k0);p0.then(u=>URL.revokeObjectURL(u)).catch(()=>{})}
-  return p;
-}
-function nvSpeak(t,queue){
-  if(!queue){NV.q.length=0;try{NV.audio.pause()}catch(e){}if(NV.busy){NV.busy=false;girlTalk(0);musDuck(false)}}
-  NV.q.push({t,at:performance.now()});nvGen(t).catch(()=>{});
-  if(!NV.busy)nvNext();
-}
-function nvNext(){
-  const it=NV.q.shift();if(!it){NV.busy=false;return}
-  NV.busy=true;let late=false;
-  const fall=()=>{if(late)return;late=true;phoneSpeak(it.t,true);NV.busy=false;nvNext()};
-  const timer=setTimeout(fall,NV.tts?2500:700); // not ready in time: the phone voice says it, so a turn is never missed
-  nvGen(it.t).then(url=>{
-    if(late)return;clearTimeout(timer);
-    const a=NV.audio,an=S.vstyle!=='std';
-    a.src=url;a.preservesPitch=a.webkitPreservesPitch=!an;a.defaultPlaybackRate=a.playbackRate=an?1.1:1; // Cute: a touch brighter and quicker
-    a.onplaying=()=>{girlTalk(((a.duration||3)/a.playbackRate)*1000+300);musDuck(true)};
-    a.onended=a.onerror=()=>{if(a.src!==url)return;girlTalk(0);musDuck(false);NV.busy=false;nvNext()};
-    const p=a.play();if(p)p.catch(()=>{late=false;fall()});
-  }).catch(()=>{clearTimeout(timer);fall()});
-}
-// get the next turn's sentences ready before they're needed
-function nvPrefetch(st,v){
-  if(S.engine!=='natural'||!S.voice||!NV.tts)return;
-  nvGen(instr(st)+cute(' now!','.')).catch(()=>{});
-  nvGen('In '+spokenDist(Math.max(320,v*22))+', '+instr(st).replace(/^./,c=>c.toLowerCase())+cute('!','.')).catch(()=>{});
-}
-function showTurn(){
-  const el=$('turn'),n=nav.next,on=!!(S.dest&&n);
-  $('spd').classList.toggle('nav',on);
-  if(!on){el.hidden=true;return}
-  el.hidden=false;const ic=turnIco(n);
-  if(el.dataset.i!==ic){$('tIco').innerHTML=TICO[ic];el.dataset.i=ic}
-  $('tDist').textContent=nav.done?'Arrived':fmtD(n.dist);
-  $('tRoad').textContent=n.type==='arrive'?S.dest.label:short(rname(n)||instr(n));
-}
-// demo: a point and heading a given distance along the route
-function pointAt(al){
-  const Ln=nav.line,C=nav.cum;let i=1;while(i<Ln.length-1&&C[i]<al)i++;
-  const t=Math.min(1,Math.max(0,(al-C[i-1])/((C[i]-C[i-1])||1)));
-  return[Ln[i-1][0]+(Ln[i][0]-Ln[i-1][0])*t,Ln[i-1][1]+(Ln[i][1]-Ln[i-1][1])*t,brg(Ln[i-1][0],Ln[i-1][1],Ln[i][0],Ln[i][1])];
 }
 
 /* ---------- controls ---------- */
@@ -1301,124 +730,44 @@ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{
   if(S.units===b.dataset.u)return;
   const r=U[b.dataset.u].v/U[S.units].v;S.limit=Math.round(S.limit*r/5)*5;S.tol=Math.round(S.tol*r);S.units=b.dataset.u;apply();
 });
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mirror=b.dataset.p==='dash';motionReset();apply()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mirror=b.dataset.p==='dash';apply()});
 $('bGps').onclick=()=>go('gps');$('bDemo').onclick=()=>go('demo');
 $('bStop').onclick=()=>stopAll();
-const rot=()=>{S.rot=(S.rot+90)%360;motionReset();apply();poke()};
-$('bRot2').onclick=rot;
-
-
-
+const rot=()=>{S.rot=(S.rot+90)%360;apply();poke()};
+$('bRot').onclick=rot;$('bRot2').onclick=rot;
+$('bMirror').onclick=()=>{S.mirror=!S.mirror;apply()};
+$('bZi').onclick=()=>{S.zoomOff=Math.min(3,S.zoomOff+.5);save()};
+$('bZo').onclick=()=>{S.zoomOff=Math.max(-4,S.zoomOff-.5);save()};
 $('bSet').onclick=()=>{document.body.classList.add('sheet');clearTimeout(hideT)};
 $('bClose').onclick=()=>{document.body.classList.remove('sheet');poke()};
 $('alertOn').onchange=e=>{S.alertOn=e.target.checked;apply()};
 $('chime').onchange=e=>{S.chime=e.target.checked;save()};
 $('tol').oninput=e=>{const n=+e.target.value;if(e.target.value!==''&&n>=0){S.tol=n;save()}};
 $('limit').oninput=e=>{const n=+e.target.value;if(n>0){S.limit=n;save()}};
-for(const k of['wCam','wRail','wInc','wChime','nightOn','voice'])$(k).onchange=e=>{S[k]=e.target.checked;if(k==='wInc')inc.next=0;if(k==='voice'&&!S[k])try{speechSynthesis.cancel()}catch(x){}save()};
+for(const k of['wCam','wRail','wInc','wChime','nightOn'])$(k).onchange=e=>{S[k]=e.target.checked;if(k==='wInc')inc.next=0;save()};
 $('nightB').oninput=e=>{S.nightB=+e.target.value;save()};
 $('ttSave').onclick=()=>{S.tt=$('ttKey').value.trim();dataSt.tt='';inc.next=0;inc.fail=0;save();$('ttMsg').textContent=S.tt?'Key saved on this phone. Live incidents start on your next GPS fix.':'Key removed.'};
 $('mapOn').onchange=e=>{S.map=e.target.checked;apply()};
 $('boost').oninput=e=>{S.boost=+e.target.value;apply()};
 $('dim').oninput=e=>{S.dim=+e.target.value;apply()};
-$('destClr').onclick=()=>{S.dest=null;navReset();apply()};
+$('destClr').onclick=()=>{S.dest=null;apply()};
 $('destOpen').onclick=()=>{document.body.classList.remove('sheet');openFind()};
 $('bDest').onclick=openFind;$('bDest0').onclick=openFind;
-$('motion').onchange=e=>{S.motion=e.target.checked;if(S.motion&&mode==='gps')askMotion();save()};
-$('compass').onchange=e=>{S.compass=e.target.checked;if(S.compass&&mode==='gps')askMotion();save()};
-document.querySelectorAll('[data-gh]').forEach(b=>b.onclick=()=>{S.ghost=+b.dataset.gh;apply()});
-const endG=()=>{document.body.classList.remove('gtest');$('gpat').hidden=true;if(mode)poke()};
-$('gCheck').onclick=()=>{document.body.classList.remove('sheet');document.body.classList.add('gtest');$('gpat').hidden=false};
-document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{S.ghost=+b.dataset.gp;apply();endG()});
-$('gDone').onclick=endG;
-$('bFull').onclick=()=>goFull(false);$('bFull0').onclick=()=>goFull(false);$('a2x').onclick=()=>{$('a2').hidden=true};
-$('fMic').onclick=listen;$('bMic').onclick=()=>{openFind(true);listen()};
-document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{S.vstyle=b.dataset.vs;apply()});
-$('voiceName').onchange=e=>{S.voiceName=e.target.value;save()};
-$('nvVoice').replaceChildren(...NVOICES.map(([v,n])=>new Option(n,v)));
-document.querySelectorAll('[data-ve]').forEach(b=>b.onclick=()=>{S.engine=b.dataset.ve;if(S.engine==='natural'){nvUnlock();nvLoad().catch(()=>{})}apply()});
-$('nvVoice').onchange=e=>{S.nvVoice=e.target.value;save();if(NV.tts)nvGen(cute('Hi! I\'ll be your guide today.','Voice changed.')).catch(()=>{})};
-document.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>setGuide(b.dataset.gd));
-
-$('vTest').onclick=()=>{if(S.engine==='natural')nvUnlock();if(S.engine==='natural'&&!NV.tts)nvLoad().catch(()=>{});const o=S.voice;S.voice=true;speak(cute('Hi! I\'ll be your guide today. In a quarter mile, turn right onto Main Street!','In a quarter mile, turn right onto Main Street.'));S.voice=o};
-$('fClose').onclick=closeFind;$('fClear').onclick=()=>{S.dest=null;navReset();apply();closeFind()};
+$('fClose').onclick=closeFind;$('fClear').onclick=()=>{S.dest=null;apply();closeFind()};
 $('fq').oninput=e=>{clearTimeout(fT);const q=e.target.value.trim();if(q.length<3){fSeq++;listRecent();return}fT=setTimeout(()=>search(q),350)};
 $('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);const q=e.target.value.trim();if(q)search(q);e.target.blur()}};
 $('resetTrip').onclick=()=>{S.trip=0;S.max=0;trail=[];save()};
-/* touch: a tap shows or hides the controls; two fingers pinch the map in and out (mirroring doesn't matter for distance) */
-{
-  const st=$('stage'),pts=new Map();let pinch=null,tap=null;
-  const toggleCtl=()=>{if(document.body.classList.contains('ctl')){clearTimeout(hideT);document.body.classList.remove('ctl')}else poke()};
-  const spread=()=>{const[a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
-  st.addEventListener('pointerdown',e=>{
-    pts.set(e.pointerId,[e.clientX,e.clientY]);
-    if(pts.size===1)tap={x:e.clientX,y:e.clientY,t:performance.now()};
-    if(pts.size===2){pinch={d0:spread(),z0:S.zoomOff};tap=null}
-  });
-  st.addEventListener('pointermove',e=>{
-    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
-    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)tap=null;
-    if(pinch&&pts.size>=2){S.zoomOff=Math.max(-7,Math.min(3,pinch.z0+Math.log2(spread()/pinch.d0)));zSnap=true}
-  });
-  st.addEventListener('pointerup',e=>{
-    pts.delete(e.pointerId);
-    if(pinch&&pts.size<2){pinch=null;save()}
-    if(tap&&!pts.size&&performance.now()-tap.t<450)toggleCtl();
-    if(!pts.size)tap=null;
-  });
-  st.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;tap=null});
-  let wt=0;st.addEventListener('wheel',e=>{e.preventDefault();S.zoomOff=Math.max(-7,Math.min(3,S.zoomOff-e.deltaY*.003));zSnap=true;clearTimeout(wt);wt=setTimeout(save,400)},{passive:false});
-}
-/* ---------- Hoshi: optional anime guide. Dances at stops, points at the next turn, cheers on arrival, pouts when you speed ---------- */
-function girlTick(){
-  const g=$('mai'),on=!!(S.guide&&mode);
-  if(on&&g.dataset.ch!==S.guide)g.dataset.ch=S.guide;
-  if(g.hasAttribute('hidden')===on)g.toggleAttribute('hidden',!on); // an SVG has no .hidden property
-  if(!on)return;
-  const v=Math.max(0,spd),n=S.dest?nav.next:null;let st='ride',now=false;
-  if(n&&nav.done)st='yay';
-  else{
-    let turn=null;
-    if(n){
-      const vv=Math.max(v,fix?fix.spd:0),m=n.mod||'';
-      if(n.dist<=Math.max(320,vv*22)){ // same moment the voice says "in a quarter mile…"
-        turn=n.type==='arrive'?'yay':(n.type==='roundabout'||n.type==='rotary'||m==='uturn')?'spin':m.includes('left')?'left':m.includes('right')?'right':'up';
-        now=n.dist<=Math.max(50,vv*6);
-      }
-    }
-    if(turn&&(now||!over))st=turn;
-    else if(over)st='pout';
-    else if(v<1.3)st='dance'; // under 3 mph: the full dance is only for stops
-  }
-  if(g.dataset.st!==st)g.dataset.st=st;
-  g.toggleAttribute('data-now',now&&st!=='yay');
-}
-setInterval(girlTick,250);
-let girlT=0;
-function girlTalk(ms){const g=$('mai');clearTimeout(girlT);g.classList.toggle('talk',ms>0);if(ms>0)girlT=setTimeout(()=>g.classList.remove('talk'),ms)}
-function girlBtn(){const b=$('bGirl');b.classList.toggle('on',!!S.guide);b.setAttribute('aria-pressed',String(!!S.guide))}
-function setGuide(g){
-  S.guide=g;save();girlBtn();girlTick();document.querySelectorAll('[data-gd]').forEach(b=>b.classList.toggle('on',b.dataset.gd===g));
-  if(g==='hoshi')speak(cute('Hiya! I\'m Hoshi! I\'ll dance at red lights and point at every turn!','Guide on.'));
-  else if(g==='pip')speak(cute('Pip here! Scarf on, let\'s waddle! I\'ll point at every turn!','Guide on.'));
-}
-$('bGirl').onclick=()=>{setGuide({'':'hoshi',hoshi:'pip',pip:''}[S.guide||'']);poke()}; // the faint star: off, Hoshi, Pip
-girlBtn();
-const musDuck=()=>{}; // your phone's own music plays; nothing to turn down here
-$('bar').addEventListener('pointerdown',poke);
+$('stage').addEventListener('pointerdown',poke);$('bar').addEventListener('pointerdown',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
 setInterval(()=>{
   const parts=[];
   if(roadName)parts.push(roadName.length>24?roadName.slice(0,23)+'…':roadName);
   parts.push('Trip '+fmtD(S.trip));
-  if(S.dest&&disp){
-    if(nav.line&&!nav.done){const rem=nav.total-nav.along,sec=nav.dur*rem/(nav.total||1);parts.push(Math.max(1,Math.round(sec/60))+' min · '+fmtD(rem)+' · '+new Date(Date.now()+sec*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}
-    else{const n=S.dest.label;parts.push((n.length>18?n.slice(0,17)+'…':n)+' '+fmtD(hav(disp.lat,disp.lon,S.dest.lat,S.dest.lon)))}
-  }
+  if(S.dest&&disp){const n=S.dest.label;parts.push((n.length>18?n.slice(0,17)+'…':n)+' '+fmtD(hav(disp.lat,disp.lon,S.dest.lat,S.dest.lon)))}
   $('stats').replaceChildren(...parts.map(p=>{const s=document.createElement('span');s.textContent=p;return s}));
   $('tripTxt').textContent=fmtD(S.trip)+' \u00b7 top speed '+Math.round(S.max*U[S.units].v)+' '+U[S.units].s;
-  showWarn();showTurn();
+  showWarn();
   if(fix)$('hud').style.opacity=S.nightOn&&sunEl(fix.lat,fix.lon,Date.now())<-3?S.nightB:1;
   if(mode)$('src').textContent=srcText();
   if(Date.now()-lastSave>10000){lastSave=Date.now();save()}
@@ -1431,10 +780,7 @@ function boot(d){
   $('frameNote').hidden=!inFrame;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('a2hs').hidden=inFrame||!!standalone;
-  if(!SR){$('fMic').hidden=true;$('bMic').hidden=true}
-  if(installed()){$('bFull').hidden=true;$('bFull0').hidden=true}
-  try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-  navReset();apply();sizeC();requestAnimationFrame(frame);
+  apply();sizeC();requestAnimationFrame(frame);
 }
 const H=window.claude?.hot;
 H?.ready?H.ready(boot):boot(H?.data??{});
