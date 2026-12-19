@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Windshield HUD</title>
-<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows large speed digits, a scrolling compass heading tape and a heading-up dark map with your trail and a destination arrow. Includes speed alerts, mph or km/h, rotate and mirror controls, and a demo drive. Similar to a car HUD or HUDWAY-style speedometer app.">
+<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows large speed digits, the posted speed limit sign, warnings for speed cameras, red-light cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map. Includes speeding alerts, mirror-box mode, night dimming and a demo drive. Similar to a car HUD speedometer app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,6 +24,7 @@ button,input{font:inherit;color:inherit}
 .b{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#17191e;font-weight:600;cursor:pointer}
 .b.on{background:var(--ink);color:#000;border-color:var(--ink)}
 .hint{color:var(--mute);font-size:14px;margin:4px 0 0}
+.hint a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,10 +36,24 @@ button,input{font:inherit;color:inherit}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:54fr 46fr}
 #spd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqmin 4cqmin 0}
 #tape{display:block;width:min(92%,130cqmin);height:11cqmin}
-#num{font:600 min(25cqh,50cqw)/.86 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;margin-top:2cqmin;transition:color .2s}
+#spdrow{display:flex;align-items:center;gap:4cqmin;margin-top:2cqmin}
+#num{font:600 min(25cqh,50cqw)/.86 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;transition:color .2s}
+#spdrow.has #num{font-size:min(21cqh,38cqw)}
 #num.warn{color:var(--warn)}
 #num.stale{opacity:.35}
+#lim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqmin;min-width:19cqw;padding:1.4cqmin 1.8cqmin;border:max(3px,.9cqmin) solid currentColor;border-radius:2cqmin;line-height:1}
+#lim small{font:600 min(2.6cqh,4.6cqw)/1.05 'Barlow Condensed',sans-serif;text-align:center}
+#lim b{font:600 min(9cqh,16cqw)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#lim.round{border-radius:50%;aspect-ratio:1;padding:2cqmin;border-width:max(4px,1.4cqmin)}
+#lim.round small{display:none}
+#lim.over{color:var(--warn);animation:blink 1s steps(2) infinite}
+#lim[hidden],#warn[hidden]{display:none}
+@keyframes blink{50%{opacity:.3}}
 #unit{font:600 min(4.6cqh,8cqw)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;opacity:.85}
+#warn{display:flex;align-items:center;gap:2.4cqmin;margin-top:2.6cqmin;padding:1.4cqmin 3.2cqmin;border:max(2px,.6cqmin) solid currentColor;border-radius:99px;font:600 min(4.2cqh,7cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+#warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#warn b{font-weight:600;opacity:.85}
+#warn.near{color:var(--warn)}
 #stats{display:flex;gap:5cqmin;margin-top:2.4cqmin;font:500 min(3.4cqh,5.6cqw)/1 'Barlow Condensed',sans-serif;opacity:.75;white-space:nowrap}
 #mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%);mask:radial-gradient(circle closest-side at 50% 58%,#000 62%,transparent 99%)}
 #mapBox canvas,#tint{position:absolute;inset:0;width:100%;height:100%}
@@ -50,7 +65,12 @@ button,input{font:inherit;color:inherit}
   #spd{padding:4cqmin}
   #tape{height:12cqh;width:92%}
   #num{font-size:min(50cqh,25cqw)}
+  #spdrow.has #num{font-size:min(42cqh,19cqw)}
+  #lim{min-width:10cqw}
+  #lim small{font-size:min(4.4cqh,2.4cqw)}
+  #lim b{font-size:min(15cqh,8cqw)}
   #unit{font-size:min(8cqh,4cqw)}
+  #warn{font-size:min(7cqh,3.6cqw)}
   #stats{font-size:min(5.6cqh,3cqw)}
   #mapBox{-webkit-mask:radial-gradient(circle closest-side at 50% 55%,#000 66%,transparent 99%);mask:radial-gradient(circle closest-side at 50% 55%,#000 66%,transparent 99%)}
 }
@@ -59,8 +79,9 @@ button,input{font:inherit;color:inherit}
   <div id="hud"><div id="wrap">
     <section id="spd">
       <canvas id="tape" aria-hidden="true"></canvas>
-      <div id="num" aria-live="off">--</div>
+      <div id="spdrow"><div id="num" aria-live="off">--</div><div id="lim" hidden><small>SPEED<br>LIMIT</small><b id="limN">--</b></div></div>
       <div id="unit">MPH</div>
+      <div id="warn" hidden><svg id="wIco" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="wTxt"></span><b id="wDist"></b></div>
       <div id="stats"></div>
     </section>
     <section id="mapBox" aria-hidden="true">
@@ -73,18 +94,19 @@ button,input{font:inherit;color:inherit}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:28px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(0,0,0,.9) 32%);opacity:0;pointer-events:none;transition:opacity .25s}
 body.run.ctl #bar{opacity:1;pointer-events:auto}
 body.sheet #bar{opacity:0;pointer-events:none}
-#status{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
+#status,#src{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
 #attr{flex:1 0 100%;text-align:center;color:#6b717b;font-size:13px}
 </style>
 <div id="bar">
   <span id="status">Ready</span>
+  <span id="src"></span>
   <button class="b" id="bMirror">Mirror</button>
   <button class="b" id="bRot">Rotate 0°</button>
   <button class="b" id="bZo" aria-label="Zoom map out">−</button>
   <button class="b" id="bZi" aria-label="Zoom map in">+</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bStop">Stop</button>
-  <small id="attr">Map © Esri, HERE, Garmin, © OpenStreetMap contributors</small>
+  <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom</small>
 </div>
 
 <style>
@@ -104,7 +126,7 @@ body.run #start{display:none}
 </style>
 <div id="start"><div class="card">
   <h1>Windshield HUD</h1>
-  <p class="lead">Your speed and heading, floating on the glass.</p>
+  <p class="lead">Speed, limit and warnings, floating on the glass.</p>
   <svg viewBox="0 0 340 150" role="img" aria-label="Side view: the phone lies flat on the dashboard and its screen reflects off the windshield into the driver's eyes">
     <path d="M118 118H300" stroke="#444" stroke-width="3"/>
     <path d="M268 118L196 22" stroke="#8fb7c4" stroke-width="4" stroke-linecap="round"/>
@@ -126,7 +148,8 @@ body.run #start{display:none}
     <li>Turn screen brightness all the way up.</li>
     <li>Leave Mirror on. If the reflection reads sideways or upside down, tap Rotate until it's right.</li>
   </ol>
-  <p class="note" id="frameNote" hidden>Inside Claude, location and map tiles are blocked, so Demo drive is how to preview it here. For live GPS, open your hosted copy of this page on your phone.</p>
+  <p class="hint">Shows the posted speed limit and warns you about speed cameras, red-light cameras and railroad crossings. Add a free TomTom key in Settings for crashes, hazards, road work and closures.</p>
+  <p class="note" id="frameNote" hidden>Inside Claude, location, map tiles and road data are blocked, so Demo drive is how to preview it here. For live GPS, open your hosted copy of this page on your phone.</p>
   <p class="hint" id="a2hs" hidden>Tip: add this page to your Home Screen so it opens full screen.</p>
   <div class="go"><button class="b on" id="bGps">Start GPS</button><button class="b" id="bDemo">Demo drive</button></div>
   <p id="err" role="status"></p>
@@ -144,28 +167,41 @@ body.sheet #sheet{transform:none;visibility:visible}
 .row .hint{flex:1 0 100%}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid #000;box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw.on{box-shadow:0 0 0 3px #fff}
-.seg{display:flex;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-.chk input{width:22px;height:22px;accent-color:#fff}
-.rng{display:flex;gap:10px;align-items:center;flex:1 1 240px;min-height:44px}
-.rng input{flex:1;accent-color:#fff}
-#limit{width:88px}
-#destQ{flex:1 1 220px}
-#sheet input[type=number],#sheet input[type=text]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
+.chk input{width:22px;height:22px;flex:none;accent-color:#fff}
+.rng{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1 1 240px;min-height:44px}
+.rng input[type=range]{flex:1;accent-color:#fff}
+#limit,#tol{width:80px}
+#destQ,#ttKey{flex:1 1 220px}
+#sheet input[type=number],#sheet input[type=text],#sheet input[type=password]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings"><div class="in">
   <div class="sh"><h2>Settings</h2><button class="b on" id="bClose">Done</button></div>
   <div class="row"><h3>HUD color</h3><div id="sw" class="seg"></div><p class="hint">White reflects brightest in daylight; green and amber are easier on the eyes at night.</p></div>
   <div class="row"><h3>Units</h3><div class="seg"><button class="b" data-u="mph">mph</button><button class="b" data-u="kmh">km/h</button></div></div>
   <div class="row"><h3>Placement</h3>
-    <label class="chk"><input type="checkbox" id="mirror"> Mirror for windshield</label>
+    <div class="seg"><button class="b" data-p="dash">On the dash</button><button class="b" data-p="box">Mirror box</button></div>
     <button class="b" id="bRot2">Rotate</button>
-    <p class="hint">Top of phone toward you: Mirror on, 0°. Top toward the glass: Mirror on, 180°. Phone sideways: try 90° or 270°.</p>
+    <p class="hint">On the dash, the windshield flips the picture once, so the app flips it back. In a box with a fold mirror, the two reflections cancel out and the app shows it straight; that also lets other apps, Apple Maps included, read correctly on the glass. Top of phone toward the glass: rotate to 180°. Phone sideways: 90° or 270°.</p>
   </div>
   <div class="row"><h3>Speed alert</h3>
-    <label class="chk"><input type="checkbox" id="alertOn"> Warn above</label>
-    <input type="number" id="limit" min="5" max="250" step="1" inputmode="numeric" aria-label="Speed limit"><span id="limU">mph</span>
+    <label class="chk"><input type="checkbox" id="alertOn"> Warn when speeding</label>
     <label class="chk"><input type="checkbox" id="chime"> Chime</label>
+    <label class="rng">More than <input type="number" id="tol" min="0" max="30" step="1" inputmode="numeric" aria-label="Tolerance over the posted limit"> <span class="u">mph</span> over the posted limit</label>
+    <label class="rng">Where no limit is known, above <input type="number" id="limit" min="5" max="250" step="1" inputmode="numeric" aria-label="Fallback speed limit"> <span class="u">mph</span></label>
+  </div>
+  <div class="row"><h3>Warnings</h3>
+    <label class="chk"><input type="checkbox" id="wCam"> Speed and red-light cameras</label>
+    <label class="chk"><input type="checkbox" id="wRail"> Railroad crossings</label>
+    <label class="chk"><input type="checkbox" id="wInc"> Crashes, hazards, road work, closures and slow traffic</label>
+    <label class="chk"><input type="checkbox" id="wChime"> Chime for each new warning</label>
+    <input type="password" id="ttKey" placeholder="TomTom API key" autocomplete="off" spellcheck="false" aria-label="TomTom API key"><button class="b" id="ttSave">Save key</button>
+    <p class="hint" id="ttMsg">Speed limits, cameras and crossings come from OpenStreetMap and need no key. Live incidents need a free TomTom key: sign up at <a href="https://developer.tomtom.com/" target="_blank" rel="noopener">developer.tomtom.com</a>, copy your API key and paste it here. It stays on this phone.</p>
+  </div>
+  <div class="row"><h3>Night</h3>
+    <label class="chk"><input type="checkbox" id="nightOn"> Dim after sunset</label>
+    <label class="rng">Night brightness <input type="range" id="nightB" min="0.2" max="1" step="0.05"></label>
   </div>
   <div class="row"><h3>Map</h3>
     <label class="chk"><input type="checkbox" id="mapOn"> Show map</label>
@@ -188,13 +224,16 @@ const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:false,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
 let inFrame=true;try{inFrame=self!==top}catch(e){}
 
 let mode=null,fix=null,disp=null,spd=0,hT=0,hD=0,zD=16,trail=[],watch=null,demoT=null,wake=null,actx=null,over=false,hideT=null,dpr=1,tilesOk=0,tilesBad=0,lastSave=0,lastFrame=0;
+let road={at:null,ways:[],pts:[],byName:{},busy:false,next:0,fail:0},cur=null,miss=0,posted=null,roadName='';
+let inc={items:[],busy:false,next:0,fail:0},shown='',seen=new Set();
+const dataSt={osm:'',tt:''};
 
 /* ---------- geometry ---------- */
 const hav=(a,b,c,d)=>{const x=Math.sin((c-a)*R/2),y=Math.sin((d-b)*R/2);return 12742000*Math.asin(Math.min(1,Math.sqrt(x*x+Math.cos(a*R)*Math.cos(c*R)*y*y)))};
@@ -203,6 +242,26 @@ const proj=(lat,lon,z)=>{const n=TS*2**z,s=Math.sin(Math.max(-85,Math.min(85,lat
 const fmtD=m=>S.units==='mph'
   ?(m<161?Math.round(m*3.28084/10)*10+' ft':(m/1609.34).toFixed(m<16093?1:0)+' mi')
   :(m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km');
+// OSM maxspeed: "45 mph", "50" (km/h), "none" -> metres per second, or null when unknown
+const parseMax=s=>{const m=/^\s*(\d+(?:\.\d+)?)\s*(mph|knots)?/i.exec(s||'');if(!m)return null;const n=+m[1],u=(m[2]||'').toLowerCase();return u==='mph'?n*.44704:u?n*.514444:n/3.6};
+// closest point on a polyline [[lat,lon],...] to (lat,lon)
+function nearest(g,lat,lon){
+  if(g.length===1)return g[0];
+  const kx=111320*Math.cos(lat*R),ky=110540;let bd=1e18,bp=g[0];
+  for(let i=1;i<g.length;i++){
+    const ax=(g[i-1][1]-lon)*kx,ay=(g[i-1][0]-lat)*ky,dx=(g[i][1]-g[i-1][1])*kx,dy=(g[i][0]-g[i-1][0])*ky,L2=dx*dx+dy*dy;
+    let t=L2?-(ax*dx+ay*dy)/L2:0;t=t<0?0:t>1?1:t;const px=ax+t*dx,py=ay+t*dy,d=px*px+py*py;
+    if(d<bd){bd=d;bp=[lat+py/ky,lon+px/kx]}
+  }
+  return bp;
+}
+// sun elevation in degrees, for night dimming
+function sunEl(lat,lon,ms){
+  const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*R,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-3.6e-7*d)*R;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L));
+  const ha=((18.697374558+24.06570982441908*d)*15+lon)*R-ra;
+  return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(ha))/R;
+}
 
 /* ---------- map tiles (Esri dark gray canvas, no labels, no key; served up to zoom 16) ---------- */
 const cache=new Map();
@@ -221,6 +280,137 @@ function tile(z,x,y,make){
 }
 const blocked=()=>tilesBad>6&&!tilesOk;
 setInterval(()=>{if(!inFrame&&!tilesOk)tilesBad=0},30000);
+
+/* ---------- road data: speed limits, cameras, crossings (OpenStreetMap via Overpass, no key) ---------- */
+const OVP=['https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter'];
+let ovpI=0;
+async function overpass(q){
+  for(let k=0;k<OVP.length;k++){
+    const i=(ovpI+k)%OVP.length,ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+    try{
+      const r=await fetch(OVP[i],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});
+      const j=await r.json();clearTimeout(to);
+      if(!r.ok||!Array.isArray(j.elements))throw 0;
+      ovpI=i;return j.elements;
+    }catch(e){clearTimeout(to)}
+  }
+  throw new Error('overpass');
+}
+async function refreshRoad(lat,lon,h,v){
+  if(road.busy||Date.now()<road.next)return;
+  const a=v>3?300:0,cl=lat+a*Math.cos(h*R)/111320,co=lon+a*Math.sin(h*R)/(111320*Math.cos(lat*R));
+  if(road.at&&hav(road.at[0],road.at[1],cl,co)<450)return;
+  road.busy=true;
+  const L=cl.toFixed(5)+','+co.toFixed(5);
+  const q=`[out:json][timeout:20];way(around:900,${L})[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"];out tags geom qt;(node(around:3000,${L})[highway=speed_camera];node(around:3000,${L})[railway=level_crossing];);out tags qt;relation(around:3000,${L})[type=enforcement];out center tags qt;`;
+  try{
+    const els=await overpass(q);
+    road.ways=els.filter(e=>e.type==='way'&&e.geometry).map(e=>({id:e.id,t:e.tags||{},g:e.geometry.map(p=>[p.lat,p.lon])}));
+    road.pts=els.filter(e=>e.type!=='way').map(e=>{
+      const t=e.tags||{},c=e.center||e;let k=null;
+      if(t.highway==='speed_camera'||t.enforcement==='maxspeed'||t.enforcement==='average_speed')k='cam';
+      else if(t.enforcement==='traffic_signals')k='red';
+      else if(t.railway==='level_crossing')k='rail';
+      return k&&c.lat!=null?{k,lat:c.lat,lon:c.lon,id:e.type+e.id}:null;
+    }).filter(Boolean);
+    // a road is often split into pieces and only some carry a limit: remember the usual limit per street name
+    const cnt={};
+    for(const w of road.ways){const n=w.t.name,m=w.t.maxspeed;if(n&&m){const o=cnt[n]||(cnt[n]={});o[m]=(o[m]||0)+1}}
+    road.byName=Object.fromEntries(Object.entries(cnt).map(([n,o])=>[n,Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]]));
+    road.at=[cl,co];road.fail=0;dataSt.osm='ok';
+  }catch(e){road.fail++;road.next=Date.now()+Math.min(120000,15000*road.fail);dataSt.osm='retry'}
+  road.busy=false;
+}
+// match the car to the road it is on: close by, and running the same way as the car
+function snap(lat,lon,h){
+  const kx=111320*Math.cos(lat*R),ky=110540;let best=null,mine=null;
+  for(const w of road.ways){
+    const g=w.g;
+    for(let i=1;i<g.length;i++){
+      const ax=(g[i-1][1]-lon)*kx,ay=(g[i-1][0]-lat)*ky,dx=(g[i][1]-g[i-1][1])*kx,dy=(g[i][0]-g[i-1][0])*ky,L2=dx*dx+dy*dy;
+      if(!L2)continue;
+      let t=-(ax*dx+ay*dy)/L2;t=t<0?0:t>1?1:t;
+      const d=Math.hypot(ax+t*dx,ay+t*dy);if(d>40)continue;
+      const da=Math.abs(((Math.atan2(dx,dy)/R-h+540)%360)-180),fwd=da<=90,s=d+(fwd?da:180-da)*.35,c={s,w,fwd};
+      if(!best||s<best.s)best=c;
+      if(w.id===cur&&(!mine||s<mine.s))mine=c;
+    }
+  }
+  return mine&&best&&mine.s<=best.s+8?mine:best;
+}
+function limitOf(b){
+  const t=b.w.t,fw=t.oneway==='-1'?!b.fwd:b.fwd;
+  return parseMax((fw?t['maxspeed:forward']:t['maxspeed:backward'])||t.maxspeed||(t.name&&road.byName[t.name]));
+}
+
+/* ---------- live incidents (TomTom Traffic, free key) ---------- */
+async function refreshInc(lat,lon){
+  if(!S.wInc||!S.tt||inc.busy||Date.now()<inc.next)return;
+  inc.busy=true;inc.next=Date.now()+60000;
+  const d=.045,dl=d/Math.cos(lat*R),bb=[lon-dl,lat-d,lon+dl,lat+d].map(x=>x.toFixed(5)).join(',');
+  const f='{incidents{type,geometry{type,coordinates},properties{id,iconCategory}}}';
+  try{
+    const r=await fetch(`https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(S.tt)}&bbox=${bb}&fields=${encodeURIComponent(f)}&language=en-US&timeValidityFilter=present`);
+    if(r.status===401||r.status===403){dataSt.tt='key';inc.next=Date.now()+600000;throw 0}
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    inc.items=(j.incidents||[]).map(x=>{
+      const g=x.geometry||{},c=g.type==='Point'?[g.coordinates]:g.coordinates||[],k=x.properties?.iconCategory;
+      return c.length?{k:k in WK?k:0,id:'tt'+(x.properties?.id||Math.random()),g:c.map(p=>[p[1],p[0]])}:null;
+    }).filter(Boolean);
+    inc.fail=0;dataSt.tt='ok';
+  }catch(e){if(dataSt.tt!=='key'){inc.fail++;inc.next=Date.now()+Math.min(300000,30000*inc.fail);dataSt.tt='retry'}}
+  inc.busy=false;
+}
+
+/* ---------- warnings ---------- */
+const ICO={
+  cam:'<rect x="2.5" y="7" width="13" height="10" rx="2"/><path d="M15.5 11l6-3.5v9l-6-3.5"/>',
+  light:'<rect x="7.5" y="2" width="9" height="20" rx="3"/><circle cx="12" cy="7" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="17" r="1.7"/>',
+  rail:'<path d="M3 5l18 14M21 5L3 19"/>',
+  warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+  jam:'<path d="M3 17v-4l2.5-6h13l2.5 6v4z"/><path d="M3 13h18"/>',
+  cone:'<path d="M12 3l5 16H7z"/><path d="M4 20h16M9.2 12h5.6M10.4 8h3.2"/>',
+  closed:'<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
+  ice:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>',
+  lines:'<path d="M3 8h18M5 12h14M3 16h18"/>',
+  waves:'<path d="M3 10c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/>'
+};
+// kind: [label, icon, warn within metres]; numbers are TomTom incident categories
+const WK={cam:['Speed camera','cam',700],red:['Red-light camera','light',400],rail:['Railroad crossing','rail',350],
+  0:['Incident','warn',1500],1:['Crash','warn',2500],2:['Fog','lines',3000],3:['Hazard','warn',2000],4:['Heavy rain','waves',3000],5:['Ice','ice',3000],6:['Slow traffic','jam',2500],
+  7:['Lane closed','cone',2000],8:['Road closed','closed',3000],9:['Road work','cone',2000],10:['Strong wind','lines',3000],11:['Flooding','waves',3000],14:['Stalled vehicle','warn',1500]};
+function pickWarning(){
+  if(!fix||!disp)return null;
+  const lat=disp.lat,lon=disp.lon,h=fix.hdg;let best=null;
+  const consider=(k,a,b,id)=>{
+    const m=WK[k];if(!m)return;
+    const d=hav(lat,lon,a,b);if(d>m[2])return;
+    if(d>60){const da=Math.abs(((brg(lat,lon,a,b)-h+540)%360)-180);if(da>(d<300?40:25))return} // only what is ahead
+    if(!best||d<best.d)best={k,d,id};
+  };
+  for(const p of road.pts)if(p.k==='rail'?S.wRail:S.wCam)consider(p.k,p.lat,p.lon,p.id);
+  if(S.wInc)for(const it of inc.items){const n=nearest(it.g,lat,lon);consider(it.k,n[0],n[1],it.id)}
+  return best;
+}
+function showWarn(){
+  const w=pickWarning(),el=$('warn');
+  if(!w){el.hidden=true;shown='';return}
+  const m=WK[w.k],key=w.id+':'+w.k;el.hidden=false;
+  if(shown!==key){
+    $('wIco').innerHTML=ICO[m[1]];$('wTxt').textContent=m[0];shown=key;
+    if(!seen.has(key)){seen.add(key);if(S.wChime)beep(660,1)}
+  }
+  $('wDist').textContent=w.d<60?'now':fmtD(w.d);
+  el.classList.toggle('near',w.d<(w.k==='rail'?150:250));
+}
+function showLimit(){
+  const el=$('lim'),has=posted!=null;
+  el.hidden=!has;$('spdrow').classList.toggle('has',has);
+  if(has){el.classList.toggle('round',S.units==='kmh');$('limN').textContent=Math.round(posted*U[S.units].v)}
+}
+const srcText=()=>'Speed limits & cameras: '+({ok:posted!=null?'on':'on · no posted limit here',retry:'retrying…'}[dataSt.osm]||'loading…')
+  +' · Incidents: '+(mode==='demo'&&!S.tt?'samples':!S.tt?'add a TomTom key in Settings':({ok:'on',key:'key not accepted',retry:'retrying…'}[dataSt.tt]||'loading…'));
 
 /* ---------- layout ---------- */
 function fit(){
@@ -241,15 +431,20 @@ function apply(){
   $('tiles').style.filter=`brightness(1.2) contrast(${S.boost*2})`;
   $('mapBox').style.opacity=S.dim;
   $('wrap').classList.toggle('nomap',!S.map);
-  $('mirror').checked=S.mirror;$('bMirror').classList.toggle('on',S.mirror);
+  $('bMirror').classList.toggle('on',S.mirror);
+  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',(b.dataset.p==='dash')===S.mirror));
   $('bRot').textContent='Rotate '+S.rot+'°';$('bRot2').textContent='Rotate · '+S.rot+'°';
   document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===S.units));
   document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===S.color));
-  $('alertOn').checked=S.alertOn;if(document.activeElement!==$('limit'))$('limit').value=S.limit;
-  $('limU').textContent=U[S.units].s;$('chime').checked=S.chime;
+  $('alertOn').checked=S.alertOn;$('chime').checked=S.chime;
+  for(const k of['tol','limit'])if(document.activeElement!==$(k))$(k).value=S[k];
+  document.querySelectorAll('.u').forEach(e=>{e.textContent=U[S.units].s});
+  for(const k of['wCam','wRail','wInc','wChime','nightOn'])$(k).checked=S[k];
+  $('nightB').value=S.nightB;
+  if(document.activeElement!==$('ttKey'))$('ttKey').value=S.tt;
   $('mapOn').checked=S.map;$('boost').value=S.boost;$('dim').value=S.dim;
   $('destMsg').textContent=S.dest?'Pointing to '+S.dest.label:'No destination set. The heading tape and map will point to one once you add it.';
-  fit();save();
+  showLimit();fit();save();
 }
 
 /* ---------- drawing ---------- */
@@ -321,6 +516,18 @@ function drawMap(){
       v.beginPath();v.moveTo(0,0);v.lineTo(px,py);v.stroke();v.setLineDash([]);
       if(!far){v.beginPath();v.arc(px,py,lw*10,0,7);v.stroke();v.beginPath();v.arc(px,py,lw*4,0,7);v.fill()}
     }
+    // warning markers: X = railroad crossing, ring = camera, diamond = incident
+    const mk=[];
+    for(const p of road.pts)if(p.k==='rail'?S.wRail:S.wCam)mk.push([p.lat,p.lon,p.k==='rail'?0:1]);
+    if(S.wInc)for(const it of inc.items){const n=nearest(it.g,disp.lat,disp.lon);mk.push([n[0],n[1],2])}
+    v.globalAlpha=.9;v.lineWidth=lw*2.5;
+    for(const[a,b,s]of mk){
+      let[px,py]=proj(a,b,tz);px-=cx;py-=cy;if(Math.abs(px)>rad||Math.abs(py)>rad)continue;
+      const r=lw*8;v.beginPath();
+      if(s===0){v.moveTo(px-r,py-r);v.lineTo(px+r,py+r);v.moveTo(px+r,py-r);v.lineTo(px-r,py+r);v.stroke()}
+      else if(s===1){v.arc(px,py,r,0,7);v.stroke();v.beginPath();v.arc(px,py,r*.4,0,7);v.fill()}
+      else{v.moveTo(px,py-r*1.2);v.lineTo(px+r,py);v.lineTo(px,py+r*1.2);v.lineTo(px-r,py);v.closePath();v.fill()}
+    }
     v.restore();
     // north marker
     const nr=cs*.3;v.globalAlpha=.8;v.fillStyle=col;v.textAlign='center';v.textBaseline='middle';
@@ -368,17 +575,26 @@ function onFix(p){
   if(!trail.length||hav(...trail.at(-1),lat,lon)>4){trail.push([lat,lon]);if(trail.length>900)trail.shift()}
   if(!fix)hD=h;
   fix={lat,lon,t,at,spd:v,hdg:h,acc};hT=h;
-  status(mode==='demo'?'Demo drive · simulated position':'GPS ±'+Math.round(acc)+' m');
+  refreshRoad(lat,lon,h,v);refreshInc(lat,lon);
+  if(v>1.5||cur===null){
+    const b=road.ways.length?snap(lat,lon,h):null;
+    if(b){cur=b.w.id;miss=0;posted=limitOf(b);roadName=b.w.t.name||b.w.t.ref||''}
+    else if(mode==='demo'){posted=v>20?24.587:20.1168;roadName=''} // demo drives through blocks: sample 45/55 mph limits
+    else if(++miss>=3){cur=null;posted=null;roadName=''}
+  }
+  showLimit();
+  status(mode==='demo'?'Demo drive · simulated position, sample limits and incidents':'GPS \u00b1'+Math.round(acc)+' m');
   alertCheck(v);
 }
 function alertCheck(v){
-  const x=v*U[S.units].v,on=S.alertOn&&(over?x>S.limit-1:x>S.limit+.5);
+  const x=v*U[S.units].v,lim=posted!=null?posted*U[S.units].v+ +S.tol:+S.limit,on=S.alertOn&&(over?x>lim-1:x>lim+.5);
   if(on!==over){over=on;$('num').classList.toggle('warn',on);if(on&&S.chime)beep()}
+  $('lim').classList.toggle('over',on&&posted!=null);
 }
-function beep(){
+function beep(f=988,n=2){
   try{
     actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;
-    [0,.18].forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.frequency.value=988;
+    [0,.18].slice(0,n).forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.frequency.value=f;
       g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.3,t0+o+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.14);
       os.connect(g).connect(actx.destination);os.start(t0+o);os.stop(t0+o+.15)});
   }catch(e){}
@@ -396,7 +612,7 @@ function gps(){
   },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 }
 function demo(l){
-  let lat=l?.lat??40.758,lon=l?.lon??-73.9855,h=l?.hdg??29,v=0,turn=0,i=0,left=4;
+  let lat=l?.lat??40.758,lon=l?.lon??-73.9855,h=l?.hdg??29,v=0,turn=0,i=0,left=4,tick=0;
   const plan=[[0,4],[12,9],[19,10],[29,12],[22,8],[9,7],[0,3],[26,10],[31,8],[14,8]]; // [m/s, seconds]
   const step=()=>{
     if(--left<=0){i=(i+1)%plan.length;left=plan[i][1];if(Math.random()<.55)turn=Math.random()<.5?-90:90}
@@ -405,6 +621,8 @@ function demo(l){
     else h+=Math.sin(Date.now()/7000)*1.2;
     h=(h+360)%360;
     lat+=v*Math.cos(h*R)/111320;lon+=v*Math.sin(h*R)/(111320*Math.cos(lat*R));
+    // without a TomTom key, drop a sample incident 700 m ahead now and then so the warnings can be seen
+    if(!S.tt&&S.wInc&&++tick%40===10){const k=[1,9,6,8,3,7][(tick/40|0)%6];inc.items=[{k,id:'demo'+tick,g:[[lat+700*Math.cos(h*R)/111320,lon+700*Math.sin(h*R)/(111320*Math.cos(lat*R))]]}]}
     onFix({coords:{latitude:lat,longitude:lon,accuracy:4,speed:v,heading:v>.5?h:NaN},timestamp:Date.now()});
   };
   step();demoT=setInterval(step,1000);
@@ -417,11 +635,12 @@ function halt(){
   if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;
   clearInterval(demoT);demoT=null;
   try{wake?.release()}catch(e){}wake=null;
-  mode=null;over=false;$('num').classList.remove('warn');
+  mode=null;over=false;$('num').classList.remove('warn');$('lim').classList.remove('over');
 }
 function go(m){
   const last=fix;halt();
   fix=null;disp=null;spd=0;trail=[];$('num').textContent='--';$('err').textContent='';
+  cur=null;miss=0;posted=null;roadName='';inc.items=[];inc.next=0;shown='';seen.clear();showLimit();$('warn').hidden=true;
   mode=m;document.body.classList.add('run');
   try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   awake();
@@ -457,21 +676,25 @@ $('sw').innerHTML=Object.entries(COL).map(([n,c])=>`<button class="sw" data-c="$
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.color=b.dataset.c;apply()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{
   if(S.units===b.dataset.u)return;
-  S.limit=Math.round(S.limit*U[b.dataset.u].v/U[S.units].v/5)*5;S.units=b.dataset.u;apply();
+  const r=U[b.dataset.u].v/U[S.units].v;S.limit=Math.round(S.limit*r/5)*5;S.tol=Math.round(S.tol*r);S.units=b.dataset.u;apply();
 });
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mirror=b.dataset.p==='dash';apply()});
 $('bGps').onclick=()=>go('gps');$('bDemo').onclick=()=>go('demo');
 $('bStop').onclick=()=>stopAll();
 const rot=()=>{S.rot=(S.rot+90)%360;apply();poke()};
 $('bRot').onclick=rot;$('bRot2').onclick=rot;
 $('bMirror').onclick=()=>{S.mirror=!S.mirror;apply()};
-$('mirror').onchange=e=>{S.mirror=e.target.checked;apply()};
 $('bZi').onclick=()=>{S.zoomOff=Math.min(3,S.zoomOff+.5);save()};
 $('bZo').onclick=()=>{S.zoomOff=Math.max(-4,S.zoomOff-.5);save()};
 $('bSet').onclick=()=>{document.body.classList.add('sheet');clearTimeout(hideT)};
 $('bClose').onclick=()=>{document.body.classList.remove('sheet');poke()};
 $('alertOn').onchange=e=>{S.alertOn=e.target.checked;apply()};
-$('limit').oninput=e=>{const n=+e.target.value;if(n>0){S.limit=n;save()}};
 $('chime').onchange=e=>{S.chime=e.target.checked;save()};
+$('tol').oninput=e=>{const n=+e.target.value;if(e.target.value!==''&&n>=0){S.tol=n;save()}};
+$('limit').oninput=e=>{const n=+e.target.value;if(n>0){S.limit=n;save()}};
+for(const k of['wCam','wRail','wInc','wChime','nightOn'])$(k).onchange=e=>{S[k]=e.target.checked;if(k==='wInc')inc.next=0;save()};
+$('nightB').oninput=e=>{S.nightB=+e.target.value;save()};
+$('ttSave').onclick=()=>{S.tt=$('ttKey').value.trim();dataSt.tt='';inc.next=0;inc.fail=0;save();$('ttMsg').textContent=S.tt?'Key saved on this phone. Live incidents start on your next GPS fix.':'Key removed.'};
 $('mapOn').onchange=e=>{S.map=e.target.checked;apply()};
 $('boost').oninput=e=>{S.boost=+e.target.value;apply()};
 $('dim').oninput=e=>{S.dim=+e.target.value;apply()};
@@ -482,18 +705,22 @@ $('stage').addEventListener('pointerdown',poke);$('bar').addEventListener('point
 addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('sheet')});
 
 setInterval(()=>{
-  const parts=['Trip '+fmtD(S.trip)];
+  const parts=[];
+  if(roadName)parts.push(roadName.length>24?roadName.slice(0,23)+'…':roadName);
+  parts.push('Trip '+fmtD(S.trip));
   if(S.dest&&disp)parts.push('Dest '+fmtD(hav(disp.lat,disp.lon,S.dest.lat,S.dest.lon)));
-  if(S.alertOn)parts.push('Limit '+S.limit);
   $('stats').replaceChildren(...parts.map(p=>{const s=document.createElement('span');s.textContent=p;return s}));
-  $('tripTxt').textContent=fmtD(S.trip)+' · top speed '+Math.round(S.max*U[S.units].v)+' '+U[S.units].s;
+  $('tripTxt').textContent=fmtD(S.trip)+' \u00b7 top speed '+Math.round(S.max*U[S.units].v)+' '+U[S.units].s;
+  showWarn();
+  if(fix)$('hud').style.opacity=S.nightOn&&sunEl(fix.lat,fix.lon,Date.now())<-3?S.nightB:1;
+  if(mode)$('src').textContent=srcText();
   if(Date.now()-lastSave>10000){lastSave=Date.now();save()}
 },500);
 
 /* ---------- boot ---------- */
-window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.snapshot?.(()=>({S:{...S,tt:''}}));
 function boot(d){
-  if(d&&d.S)Object.assign(S,d.S);
+  if(d&&d.S){const{tt,...rest}=d.S;Object.assign(S,rest)}
   $('frameNote').hidden=!inFrame;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('a2hs').hidden=inFrame||!!standalone;
