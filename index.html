@@ -237,6 +237,25 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
 #mai .pg .m-open{transform-origin:100px 109px}
 #nvRow[hidden],#pvRow[hidden]{display:none}
 </style>
+<style>
+/* ---------- text by voice ---------- */
+#msgChip{display:flex;align-items:center;gap:2cqmin;margin-top:2.2cqmin;padding:1.1cqmin 2.8cqmin;border:max(2px,.5cqmin) solid currentColor;border-radius:99px;font:600 min(4cqh,6.6cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+#msgChip[hidden]{display:none}
+#msgChip svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:calc(2.2px + var(--gw)*1.2px);stroke-linejoin:round;stroke-linecap:round}
+#msgChip.live svg{animation:blink 1s steps(2) infinite}
+#txt{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:7;width:min(94vw,460px);padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.88);border:1px solid #2a2d33;color:#aeb3bb}
+#txt[hidden]{display:none}
+#txHead{margin:0;font-weight:700;font-size:17px;color:#d6d9de}
+#txBody{margin:6px 0 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#txt .tb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#txt .tb [hidden]{display:none}
+#favList{flex:1 0 100%;display:flex;flex-direction:column;gap:6px}
+#favList .fv{display:flex;align-items:center;gap:10px}
+#favList .fv span{font-weight:600}
+#favList .fv small{color:var(--mute);flex:1}
+#favName{flex:1 1 150px}#favNum{flex:1 1 150px}
+#sheet input[type=tel]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
+</style>
 <div id="stage" aria-label="Heads-up display">
   <div id="hud"><div id="wrap">
     <section id="spd">
@@ -245,6 +264,7 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
       <div id="unit">MPH</div>
       <div id="turn" hidden><svg id="tIco" viewBox="0 0 24 24" aria-hidden="true"></svg><b id="tDist"></b><span id="tRoad"></span></div>
       <div id="warn" hidden><svg id="wIco" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="wTxt"></span><b id="wDist"></b></div>
+      <div id="msgChip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span id="msgTxt"></span></div>
       <div id="stats"></div>
     </section>
     <section id="mapBox" aria-hidden="true">
@@ -275,6 +295,7 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
 #status,#src{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
 #attr{flex:1 0 100%;text-align:center;color:#6b717b;font-size:13px}
 </style>
+<div id="txt" hidden role="dialog" aria-label="Text by voice" aria-live="polite"><p id="txHead"></p><p id="txBody"></p><div class="tb"><button class="b on" id="txOpen">Open Messages</button><button class="b" id="txChange">Change message</button><button class="b" id="txCancel">Cancel</button></div></div>
 <div id="bar">
   <span id="status">Ready</span>
   <span id="src"></span>
@@ -284,6 +305,7 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
   <button class="b" id="bZo" aria-label="Zoom map out">−</button>
   <button class="b" id="bZi" aria-label="Zoom map in">+</button>
   <button class="b" id="bMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="b" id="bText" aria-label="Text by voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bFull">Full screen</button>
@@ -427,6 +449,11 @@ body.sheet #sheet{transform:none;visibility:visible}
     <button class="b" id="destOpen">Search destination</button><button class="b" id="destClr">Clear</button>
     <p class="hint" id="destMsg"></p>
   </div>
+  <div class="row"><h3>Texting</h3>
+    <div id="favList"></div>
+    <div class="seg" style="flex:1 0 100%"><input type="text" id="favName" placeholder="Name, the way you’ll say it" autocomplete="off" aria-label="Contact name"><input type="tel" id="favNum" placeholder="Phone number" autocomplete="off" aria-label="Phone number"><button class="b" id="favAdd">Add</button><button class="b" id="favPick" hidden>From contacts</button></div>
+    <p class="hint" id="favMsg">Tap the speech bubble or the mic and say “text Mom I’m on my way.” Your guide reads it back; say send, change or cancel. On iPhone, Messages opens with it filled in and you tap Send, so do that when you’re stopped. Names and numbers stay on this phone.</p>
+  </div>
   <div class="row"><h3>Guide</h3><div class="seg"><button class="b" data-gd="">Off</button><button class="b" data-gd="hoshi">Hoshi</button><button class="b" data-gd="pip">Pip the penguin</button></div><p class="hint">A little character in the corner of the display. Dances when you’re stopped, points at your turns, cheers when you arrive. Also on the faint star in the control bar.</p></div>
   <div class="row"><h3>Voice</h3>
     <label class="chk"><input type="checkbox" id="voice"> Spoken directions</label>
@@ -474,7 +501,7 @@ const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false,favs:[]};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 if(S.guide==null)S.guide=S.girl?'hoshi':'';
@@ -1106,8 +1133,8 @@ function listen(){
   rec.onerror=e=>{$('fmsg').textContent=/not-allowed|service-not-allowed/.test(e.error)
     ?(inFrame?'The microphone is blocked inside Claude. It works in your hosted copy.':'Microphone access is off for this page. Allow it in your browser\u2019s site settings, or use the mic key on your keyboard.')
     :e.error==='no-speech'?'Didn\u2019t catch that. Tap the mic and try again.':e.error==='aborted'?'':'Voice input stopped. Tap the mic to try again.'};
-  rec.onend=()=>{on(false);rec=null;const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
-  try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address.'}catch(e){rec=null;on(false)}
+  rec.onend=()=>{on(false);rec=null;if(TXRE.test(fin.trim())){closeFind();txStart(fin.trim());return}const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
+  try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address, or \u201ctext\u201d and a name.'}catch(e){rec=null;on(false)}
 }
 
 /* ---------- turn-by-turn directions (OSRM routing on OpenStreetMap roads, no key) ---------- */
@@ -1220,20 +1247,20 @@ function pickVoice(){
   return (S.voiceName&&voices.find(v=>v.name===S.voiceName))||voices.find(v=>/^en/i.test(v.lang))||null; // list is sorted best-first
 }
 const cute=(a,b)=>S.vstyle==='std'?b:a;
-function phoneSpeak(t,queue){
-  if(!window.speechSynthesis)return;
+function phoneSpeak(t,queue,done){
+  if(!window.speechSynthesis){if(done)done();return}
   try{
     if(!queue)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(t),v=pickVoice(),an=S.vstyle!=='std';
     if(v){u.voice=v;u.lang=v.lang}
     u.pitch=an?1.3:1;u.rate=an?1.08:1.03; // a lighter lift than before: high pitch is what made it sound robotic
-    u.onstart=()=>{girlTalk(Math.min(15000,t.length*85+800));musDuck(true)};u.onend=u.onerror=()=>{girlTalk(0);musDuck(false)};
+    u.onstart=()=>{girlTalk(Math.min(15000,t.length*85+800));musDuck(true)};u.onend=u.onerror=()=>{girlTalk(0);musDuck(false);if(done)done()};
     speechSynthesis.speak(u);
-  }catch(e){}
+  }catch(e){if(done)done()}
 }
-function speak(t,queue){
-  if(!S.voice||!t)return;
-  if(S.engine==='natural')nvSpeak(t,queue);else phoneSpeak(t,queue);
+function speak(t,queue,done){
+  if(!S.voice||!t){if(done)done();return}
+  if(S.engine==='natural')nvSpeak(t,queue,done);else phoneSpeak(t,queue,done);
 }
 const NVOICES=[['af_heart','Heart \u00b7 warm'],['af_bella','Bella \u00b7 bright'],['af_nicole','Nicole \u00b7 soft'],['af_sky','Sky \u00b7 light'],['bf_emma','Emma \u00b7 British']];
 const NV={tts:null,loading:null,audio:new Audio(),q:[],busy:false,cache:new Map(),chain:Promise.resolve(),unlocked:false};
@@ -1265,22 +1292,22 @@ function nvGen(t){
   if(NV.cache.size>40){const[k0,p0]=NV.cache.entries().next().value;NV.cache.delete(k0);p0.then(u=>URL.revokeObjectURL(u)).catch(()=>{})}
   return p;
 }
-function nvSpeak(t,queue){
+function nvSpeak(t,queue,done){
   if(!queue){NV.q.length=0;try{NV.audio.pause()}catch(e){}if(NV.busy){NV.busy=false;girlTalk(0);musDuck(false)}}
-  NV.q.push({t,at:performance.now()});nvGen(t).catch(()=>{});
+  NV.q.push({t,at:performance.now(),done});nvGen(t).catch(()=>{});
   if(!NV.busy)nvNext();
 }
 function nvNext(){
   const it=NV.q.shift();if(!it){NV.busy=false;return}
   NV.busy=true;let late=false;
-  const fall=()=>{if(late)return;late=true;phoneSpeak(it.t,true);NV.busy=false;nvNext()};
+  const fall=()=>{if(late)return;late=true;phoneSpeak(it.t,true,it.done);NV.busy=false;nvNext()};
   const timer=setTimeout(fall,NV.tts?2500:700); // not ready in time: the phone voice says it, so a turn is never missed
   nvGen(it.t).then(url=>{
     if(late)return;clearTimeout(timer);
     const a=NV.audio,an=S.vstyle!=='std';
     a.src=url;a.preservesPitch=a.webkitPreservesPitch=!an;a.defaultPlaybackRate=a.playbackRate=an?1.1:1; // Cute: a touch brighter and quicker
     a.onplaying=()=>{girlTalk(((a.duration||3)/a.playbackRate)*1000+300);musDuck(true)};
-    a.onended=a.onerror=()=>{if(a.src!==url)return;girlTalk(0);musDuck(false);NV.busy=false;nvNext()};
+    a.onended=a.onerror=()=>{if(a.src!==url)return;girlTalk(0);musDuck(false);NV.busy=false;if(it.done)it.done();nvNext()};
     const p=a.play();if(p)p.catch(()=>{late=false;fall()});
   }).catch(()=>{clearTimeout(timer);fall()});
 }
@@ -1510,6 +1537,134 @@ $('stage').addEventListener('pointerdown',()=>{$('mList').hidden=true});
 if('mediaSession' in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(x){}};
   h('play',musPlay);h('pause',musPause);h('stop',musPause);h('nexttrack',()=>musStep(1));h('previoustrack',()=>musStep(-1))}
 $('mus').hidden=!S.musUi;$('bMus').classList.toggle('open',!!S.musUi);$('bMus').setAttribute('aria-expanded',String(!!S.musUi));musShow();
+/* ---------- text by voice: say it, hear it read back, then Messages opens with it filled in (you tap Send) ---------- */
+// web pages can't read or send texts on their own, so this composes the message hands-free and hands it to Messages
+const TX={on:false,step:'',to:null,name:'',msg:'',tries:0,live:false};
+const nrm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+const tidy=s=>{s=String(s||'').trim().replace(/^(that|saying|to say|and say|say)\s+/i,'');return s?s[0].toUpperCase()+s.slice(1):''};
+// "mom i'm running late" -> Mom + "I'm running late", matching saved names even when speech-to-text spells them a little differently
+function txResolve(rest){
+  const words=String(rest).trim().split(/\s+/).filter(Boolean),n=nrm(rest),favs=[...(S.favs||[])].sort((a,b)=>b.n.length-a.n.length);
+  const keys=c=>{const cn=nrm(c.n);return cn?[cn,cn.split(' ')[0]]:[]}; // full name, or just the first name
+  for(const c of favs)for(const key of keys(c)){const k=key.split(' ').length;
+    if(n===key||n.startsWith(key+' '))return{c,name:c.n,msg:tidy(words.slice(k).join(' '))}}
+  let best=null;
+  for(const k of[2,1])for(const c of favs)for(const key of keys(c)){const w=nrm(words.slice(0,k).join(' ')),s=sim(w,key);
+    if((s>=.72||(key.length>=3&&lev(w,key)<=1))&&(!best||s>best.s))best={s,c,k}} // close enough: "mam" is Mom
+  if(best)return{c:best.c,name:best.c.n,msg:tidy(words.slice(best.k).join(' '))};
+  const nm=(words[0]||'').replace(/^./,x=>x.toUpperCase());
+  return{c:null,name:nm,msg:tidy(words.slice(1).join(' '))};
+}
+const TXRE=/^(?:ok(?:ay)?,?\s+)?(?:please\s+)?(?:send\s+(?:a\s+)?(?:text|message)(?:\s+to)?|text\s+message|text|message)\s+/i;
+// speak, then call back when done (or after a safety timeout: some phones never say they finished)
+function say(t,done){
+  let fin=false;const go=()=>{if(fin)return;fin=true;clearTimeout(st);if(done)setTimeout(done,250)};
+  const st=setTimeout(go,Math.max(3000,t.length*95)+1500);
+  const o=S.voice;S.voice=true;speak(t,false,go);S.voice=o;
+}
+// listen for one answer; null means the microphone is unavailable
+function hear(cb){
+  if(!SR){cb(null);return}
+  if(rec)try{rec.abort()}catch(e){}
+  let fin='',done=false;const r=new SR();rec=r;
+  r.lang=navigator.language||'en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
+  const end=v=>{if(done)return;done=true;clearTimeout(to);if(rec===r)rec=null;TX.live=false;txShow();try{r.abort()}catch(e){}cb(v)};
+  const to=setTimeout(()=>end(fin.trim()),9000);
+  r.onresult=e=>{fin='';for(const x of e.results)fin+=x[0].transcript};
+  r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error))end(null)};
+  r.onend=()=>end(fin.trim());
+  try{r.start();TX.live=true;txShow()}catch(e){end(null)}
+}
+function txStart(utter){
+  if(rec)try{rec.abort()}catch(e){}
+  Object.assign(TX,{on:true,step:'who',to:null,name:'',msg:'',tries:0});musDuck(true);txShow();
+  if(!SR){txHead('Voice input isn\u2019t available in this browser.');say('Voice input isn\u2019t available in this browser.',txEnd);return}
+  if(utter&&TXRE.test(utter)){const rest=utter.replace(TXRE,'');if(rest.trim()){txGot(txResolve(rest));return}}
+  txAskWho();
+}
+function txAskWho(){
+  TX.step='who';txShow();
+  say(cute('Who should I text?','Who is the message for?'),()=>hear(v=>{
+    if(!TX.on)return;if(v==null)return txMicOff();
+    if(!v)return txRetry(txAskWho);
+    if(/^(cancel|stop|never ?mind|forget it)\b/i.test(v))return txCancel();
+    txGot(txResolve(v.replace(TXRE,'')));
+  }));
+}
+function txGot(r){
+  TX.to=r.c;TX.name=r.name||'them';TX.tries=0;
+  const next=()=>r.msg?(TX.msg=r.msg,txReadBack()):txAskMsg();
+  if(!r.c)say(cute('I don\u2019t have '+TX.name+' saved, so you\u2019ll pick them in Messages.','I don\u2019t have '+TX.name+' saved. You\u2019ll pick them in Messages.'),next);
+  else next();
+}
+function txAskMsg(){
+  TX.step='msg';TX.msg='';txShow();
+  say(cute('What should I say to '+TX.name+'?','What is the message?'),()=>hear(v=>{
+    if(!TX.on)return;if(v==null)return txMicOff();
+    if(!v)return txRetry(txAskMsg);
+    if(/^(cancel|stop|never ?mind|forget it)$/i.test(v.trim()))return txCancel();
+    TX.msg=tidy(v);TX.tries=0;txReadBack();
+  }));
+}
+function txReadBack(){
+  TX.step='confirm';txShow();
+  say('To '+TX.name+': '+TX.msg+'. '+cute('Say send, change, or cancel!','Say send, change, or cancel.'),()=>hear(v=>{
+    if(!TX.on)return;if(v==null)return txReady();
+    const a=nrm(v);
+    if(/\b(send|yes|yeah|yep|sure|ok|okay|do it|correct|perfect)\b/.test(a))return txReady();
+    if(/\b(change|redo|again|edit|different|wrong|fix)\b/.test(a))return txAskMsg();
+    if(/\b(cancel|stop|no|never ?mind|forget)\b/.test(a))return txCancel();
+    if(++TX.tries<2)return say(cute('Sorry! Send, change, or cancel?','Say send, change, or cancel.'),()=>{TX.tries++;txReadBack()});
+    txReady();
+  }));
+}
+function txReady(){
+  TX.step='ready';musDuck(false);txShow();
+  if(!mode||spd<2.2){say(cute('Opening Messages! Tap Send.','Opening Messages. Tap Send.'),()=>{});txOpen()}
+  else say(cute('Got it! It\u2019s ready. Tap Open Messages when you\u2019re stopped.','It\u2019s ready. Tap Open Messages when you\u2019re stopped.'),()=>{});
+}
+function txOpen(){
+  const num=TX.to?String(TX.to.p).replace(/[^\d+]/g,''):'';
+  const url='sms:'+num+'?&body='+encodeURIComponent(TX.msg); // this form works on iPhone and Android
+  try{const l=document.createElement('a');l.href=url;l.click()}catch(e){}
+  setTimeout(()=>{if(TX.step==='ready')txEnd()},1500);
+}
+function txRetry(fn){if(++TX.tries>2)return txCancel(true);say(cute('Sorry, I didn\u2019t catch that!','Sorry, I didn\u2019t catch that.'),fn)}
+function txMicOff(){txHead(inFrame?'The microphone is blocked inside Claude.':'Microphone access is off for this page.');say(cute('I can\u2019t hear you! Turn on the microphone for this page.','The microphone is off for this page.'),()=>setTimeout(txEnd,2500))}
+function txCancel(quiet){if(!quiet)say(cute('Okay, cancelled!','Cancelled.'),()=>{});else say('Let\u2019s try later.',()=>{});txEnd()}
+function txEnd(){if(rec)try{rec.abort()}catch(e){}Object.assign(TX,{on:false,step:'',live:false});musDuck(false);txShow()}
+const txHead=t=>{$('txHead').textContent=t};
+// the card is for your hands (not mirrored); the chip on the HUD shows a word or two, never the message itself
+function txShow(){
+  const st=TX.step,still=!mode||spd<2.2;
+  $('txt').hidden=!TX.on||(!still&&!document.body.classList.contains('ctl')); // while moving the card would cover your speed: the chip and the voice carry it until you stop or tap the screen
+  $('msgChip').hidden=!TX.on||!mode;
+  if(!TX.on)return;
+  const head={who:'Who should I text?',msg:'Text to '+TX.name,confirm:'Text to '+TX.name,ready:'Ready for '+TX.name}[st]||'Text';
+  txHead(TX.live?(st==='who'?'Listening\u2026 say a name':'Listening\u2026'):head);
+  $('txBody').textContent=st==='msg'?'Say your message.':(st==='confirm'||st==='ready')?(still?TX.msg:(st==='ready'?'Tap Open Messages when you\u2019re stopped.':'Read back to you by voice.')):'';
+  $('txOpen').hidden=!(st==='confirm'||st==='ready');$('txChange').hidden=!(st==='confirm'||st==='ready');
+  $('msgTxt').textContent=TX.live?'Listening':st==='confirm'?'Send?':st==='ready'?'Ready':st==='who'?'Text':'To '+TX.name;
+  $('msgChip').classList.toggle('live',TX.live);
+}
+setInterval(()=>{if(TX.on)txShow()},1000);
+$('bText').onclick=()=>{if(TX.on)txCancel();else{nvUnlock();txStart()}};
+$('txOpen').onclick=()=>{TX.step='ready';txOpen()};
+$('txChange').onclick=()=>{TX.tries=0;txAskMsg()};
+$('txCancel').onclick=()=>txCancel();
+// favorites: who you can text by name
+function favRender(){
+  const L=$('favList');L.replaceChildren(...(S.favs||[]).map((f,i)=>{const d=document.createElement('div');d.className='fv';
+    const n=document.createElement('span');n.textContent=f.n;const p=document.createElement('small');p.textContent=f.p;
+    const x=document.createElement('button');x.className='b';x.textContent='Remove';x.setAttribute('aria-label','Remove '+f.n);x.onclick=()=>{S.favs.splice(i,1);save();favRender()};
+    d.append(n,p,x);return d}));
+}
+function favAdd(n,p){n=String(n||'').trim();p=String(p||'').trim();if(!n||!/\d{3,}/.test(p))return false;S.favs=(S.favs||[]).filter(f=>nrm(f.n)!==nrm(n));S.favs.push({n,p});save();favRender();return true}
+$('favAdd').onclick=()=>{if(favAdd($('favName').value,$('favNum').value)){$('favName').value='';$('favNum').value=''}else $('favMsg').textContent='Add a name and a phone number.'};
+if(navigator.contacts&&navigator.contacts.select){$('favPick').hidden=false;$('favPick').onclick=async()=>{try{const cs=await navigator.contacts.select(['name','tel'],{multiple:true});for(const c of cs)if(c.tel&&c.tel[0])favAdd((c.name&&c.name[0])||c.tel[0],c.tel[0])}catch(e){}}}
+favRender();
 $('bar').addEventListener('pointerdown',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
@@ -1536,7 +1691,7 @@ function boot(d){
   $('frameNote').hidden=!inFrame;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('a2hs').hidden=inFrame||!!standalone;
-  if(!SR){$('fMic').hidden=true;$('bMic').hidden=true}
+  if(!SR){$('fMic').hidden=true;$('bMic').hidden=true;$('bText').hidden=true}
   if(installed()){$('bFull').hidden=true;$('bFull0').hidden=true}
   try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
   navReset();apply();sizeC();requestAnimationFrame(frame);
