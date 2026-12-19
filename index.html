@@ -84,7 +84,7 @@ body.sheet #bar{opacity:0;pointer-events:none}
   <button class="b" id="bZi" aria-label="Zoom map in">+</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bStop">Stop</button>
-  <small id="attr">Map © OpenStreetMap contributors © CARTO</small>
+  <small id="attr">Map © Esri, HERE, Garmin, © OpenStreetMap contributors</small>
 </div>
 
 <style>
@@ -204,7 +204,7 @@ const fmtD=m=>S.units==='mph'
   ?(m<161?Math.round(m*3.28084/10)*10+' ft':(m/1609.34).toFixed(m<16093?1:0)+' mi')
   :(m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km');
 
-/* ---------- map tiles (CARTO dark, no labels) ---------- */
+/* ---------- map tiles (Esri dark gray canvas, no labels, no key; served up to zoom 16) ---------- */
 const cache=new Map();
 function tile(z,x,y,make){
   const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;
@@ -213,7 +213,7 @@ function tile(z,x,y,make){
     const img=new Image();t={img,ok:0};
     img.onload=()=>{t.ok=1;tilesOk++};
     img.onerror=()=>{t.ok=-1;tilesBad++;setTimeout(()=>{if(cache.get(k)===t)cache.delete(k)},8000)};
-    img.src=`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/dark_nolabels/${z}/${x}/${y}@2x.png`;
+    img.src=`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`;
     cache.set(k,t);
     if(cache.size>500)cache.delete(cache.keys().next().value);
   }
@@ -238,7 +238,7 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
 function apply(){
   document.documentElement.style.setProperty('--hud',COL[S.color]||'#fff');
   $('unit').textContent=U[S.units].l;
-  $('tiles').style.filter=`brightness(${S.boost}) contrast(${+S.boost+1})`;
+  $('tiles').style.filter=`brightness(1.2) contrast(${S.boost*2})`;
   $('mapBox').style.opacity=S.dim;
   $('wrap').classList.toggle('nomap',!S.map);
   $('mirror').checked=S.mirror;$('bMirror').classList.toggle('on',S.mirror);
@@ -288,14 +288,14 @@ function drawMap(){
   if(disp){
     const mph=spd*2.237,za=mph<20?17:mph<40?16.3:mph<60?15.6:15;
     zD+=(Math.max(11,Math.min(18,za+S.zoomOff))-zD)*.04;
-    const tz=Math.floor(zD),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc;
+    const tz=Math.min(16,Math.floor(zD)),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc;
     t.save();t.translate(ox,oy);t.rotate(-hD*R);t.scale(sc,sc);
     if(!blocked()){
       const x0=Math.floor((cx-rad)/TS),x1=Math.floor((cx+rad)/TS),y0=Math.floor((cy-rad)/TS),y1=Math.floor((cy+rad)/TS);
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
         const k=tile(tz,x,y,1),dx=x*TS-cx,dy=y*TS-cy;
         if(k&&k.ok===1)t.drawImage(k.img,dx,dy,TS+.6,TS+.6);
-        else{const p=tile(tz-1,x>>1,y>>1,0);if(p&&p.ok===1)t.drawImage(p.img,(x&1)*256,(y&1)*256,256,256,dx,dy,TS+.6,TS+.6)}
+        else{const p=tile(tz-1,x>>1,y>>1,0);if(p&&p.ok===1)t.drawImage(p.img,(x&1)*128,(y&1)*128,128,128,dx,dy,TS+.6,TS+.6)}
       }
     }
     t.restore();
