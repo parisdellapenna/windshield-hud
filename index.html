@@ -35,23 +35,23 @@ button,input{font:inherit;color:inherit}
 <style>
 #stage{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none} /* we handle pinch ourselves */
 #hud{position:absolute;left:50%;top:50%;container:hud/size;color:var(--hud)}
-#wrap{position:absolute;inset:0;display:grid;grid-template-rows:45fr 55fr} /* map gets 55% of the HUD */
+#wrap{position:absolute;inset:0;display:grid;grid-template-rows:34fr 66fr} /* map gets 66% of the HUD */
 #spd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqmin 4cqmin 0}
 #tape{display:block;width:min(92%,130cqmin);height:11cqmin}
 #spdrow{display:flex;align-items:center;gap:4cqmin;margin-top:2cqmin}
-#num{font:600 min(25cqh,50cqw)/.86 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;transition:color .2s}
-#spdrow.has #num{font-size:min(21cqh,38cqw)}
+#num{font:600 min(20cqh,40cqw)/.86 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;transition:color .2s}
+#spdrow.has #num{font-size:min(16.8cqh,30.4cqw)}
 #num.warn{color:var(--warn)}
 #num.stale{opacity:.35}
-#lim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqmin;min-width:19cqw;padding:1.4cqmin 1.8cqmin;border:max(3px,.9cqmin) solid currentColor;border-radius:2cqmin;line-height:1}
-#lim small{font:600 min(2.6cqh,4.6cqw)/1.05 'Barlow Condensed',sans-serif;text-align:center}
-#lim b{font:600 min(9cqh,16cqw)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#lim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqmin;min-width:15.2cqw;padding:1.4cqmin 1.8cqmin;border:max(3px,.9cqmin) solid currentColor;border-radius:2cqmin;line-height:1}
+#lim small{font:600 min(2.1cqh,3.7cqw)/1.05 'Barlow Condensed',sans-serif;text-align:center}
+#lim b{font:600 min(7.2cqh,12.8cqw)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 #lim.round{border-radius:50%;aspect-ratio:1;padding:2cqmin;border-width:max(4px,1.4cqmin)}
 #lim.round small{display:none}
 #lim.over{color:var(--warn);animation:blink 1s steps(2) infinite}
 #lim[hidden],#warn[hidden]{display:none}
 @keyframes blink{50%{opacity:.3}}
-#unit{font:600 min(4.6cqh,8cqw)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;opacity:.85}
+#unit{font:600 min(3.7cqh,6.4cqw)/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;opacity:.85}
 #warn{display:flex;align-items:center;gap:2.4cqmin;margin-top:2.6cqmin;padding:1.4cqmin 3.2cqmin;border:max(2px,.6cqmin) solid currentColor;border-radius:99px;font:600 min(4.2cqh,7cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
 #warn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:calc(2.2px + var(--gw)*1.2px);stroke-linejoin:round;stroke-linecap:round}
 #warn b{font-weight:600;opacity:.85}
@@ -60,7 +60,7 @@ button,input{font:inherit;color:inherit}
 #turn svg{width:1.4em;height:1.4em;flex:none;fill:none;stroke:currentColor;stroke-width:calc(2.6px + var(--gw)*1.2px);stroke-linecap:round;stroke-linejoin:round}
 #turn span{overflow:hidden;text-overflow:ellipsis;opacity:.9}
 #turn[hidden]{display:none}
-#spd.nav #num{font-size:min(19cqh,34cqw)}
+#spd.nav #num{font-size:min(15.2cqh,27.2cqw)}
 #stats{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:1cqmin 5cqmin;margin-top:2.4cqmin;font:500 min(3.4cqh,5.6cqw)/1 'Barlow Condensed',sans-serif;opacity:.75;white-space:nowrap}
 #mapBox{position:relative;isolation:isolate;background:#000;-webkit-mask:radial-gradient(closest-side at 50% 56%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 56%,#000 80%,transparent 100%)}
 #mapBox canvas,#tint{position:absolute;inset:0;width:100%;height:100%}
@@ -85,18 +85,18 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
 #wrap.nomap{grid-template:1fr/1fr}
 #wrap.nomap #mapBox{display:none}
 @container hud (orientation:landscape){
-  #wrap{grid-template-rows:none;grid-template-columns:45fr 55fr}
+  #wrap{grid-template-rows:none;grid-template-columns:34fr 66fr}
   #spd{padding:4cqmin}
   #tape{height:12cqh;width:92%}
-  #num{font-size:min(50cqh,25cqw)}
-  #spdrow.has #num{font-size:min(42cqh,18cqw)}
-  #lim{min-width:10cqw}
-  #lim small{font-size:min(4.4cqh,2.4cqw)}
-  #lim b{font-size:min(15cqh,8cqw)}
-  #unit{font-size:min(8cqh,4cqw)}
+  #num{font-size:min(40cqh,20cqw)}
+  #spdrow.has #num{font-size:min(33.6cqh,14.4cqw)}
+  #lim{min-width:8cqw}
+  #lim small{font-size:min(3.5cqh,1.9cqw)}
+  #lim b{font-size:min(12cqh,6.4cqw)}
+  #unit{font-size:min(6.4cqh,3.2cqw)}
   #warn{font-size:min(7cqh,3.6cqw)}
   #turn{font-size:min(8.5cqh,4.6cqw)}
-  #spd.nav #num{font-size:min(36cqh,17cqw)}
+  #spd.nav #num{font-size:min(28.8cqh,13.6cqw)}
   #spd.nav #tape{height:10cqh}
   #stats{font-size:min(5.6cqh,3cqw)}
   #mapBox{-webkit-mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%);mask:radial-gradient(closest-side at 50% 52%,#000 80%,transparent 100%)}
@@ -205,23 +205,7 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
 #bGirl{position:absolute;top:0;right:max(4px,env(safe-area-inset-right));width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;opacity:.2;cursor:pointer}
 #bGirl.on{opacity:.55;color:#ff8fc8}
 </style>
-<style>
-/* ---------- subtle music player: lives in the control bar, hides with it ---------- */
-#bMus{position:absolute;top:0;left:max(4px,env(safe-area-inset-left));width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;opacity:.2;cursor:pointer}
-#bMus.open{opacity:.4}
-#bMus.on{opacity:.6;color:#8ff0d8}
-#mus{flex:1 0 100%;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
-#mus[hidden]{display:none}
-.mb2{min-height:36px;min-width:36px;padding:0 10px;border-radius:18px;border:1px solid #2a2d33;background:none;color:#c9ccd2;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer}
-.mb2 svg{width:15px;height:15px;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#mSrc{max-width:9.5em}
-#mSt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mNow{flex:0 1 auto;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:13px}
-#mList{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(92vw,440px);padding:10px;border-radius:14px;background:rgba(18,20,24,.97);border:1px solid #2a2d33}
-#mList[hidden]{display:none}
-#mList .on{border-color:#8ff0d8;color:#8ff0d8}
-#mList small{flex:1 0 100%;text-align:center;color:#6b717b;font-size:12px}
-</style>
+
 <style>
 /* Pip: the penguin guide (original character), same poses as Hoshi */
 #mai[data-ch=pip] .cg,#mai[data-ch=hoshi] .pg{display:none}
@@ -237,25 +221,6 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
 #mai .pg .m-open{transform-origin:100px 109px}
 #nvRow[hidden],#pvRow[hidden]{display:none}
 </style>
-<style>
-/* ---------- text by voice ---------- */
-#msgChip{display:flex;align-items:center;gap:2cqmin;margin-top:2.2cqmin;padding:1.1cqmin 2.8cqmin;border:max(2px,.5cqmin) solid currentColor;border-radius:99px;font:600 min(4cqh,6.6cqw)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-#msgChip[hidden]{display:none}
-#msgChip svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:calc(2.2px + var(--gw)*1.2px);stroke-linejoin:round;stroke-linecap:round}
-#msgChip.live svg{animation:blink 1s steps(2) infinite}
-#txt{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:7;width:min(94vw,460px);padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.88);border:1px solid #2a2d33;color:#aeb3bb}
-#txt[hidden]{display:none}
-#txHead{margin:0;font-weight:700;font-size:17px;color:#d6d9de}
-#txBody{margin:6px 0 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
-#txt .tb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#txt .tb [hidden]{display:none}
-#favList{flex:1 0 100%;display:flex;flex-direction:column;gap:6px}
-#favList .fv{display:flex;align-items:center;gap:10px}
-#favList .fv span{font-weight:600}
-#favList .fv small{color:var(--mute);flex:1}
-#favName{flex:1 1 150px}#favNum{flex:1 1 150px}
-#sheet input[type=tel]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
-</style>
 <div id="stage" aria-label="Heads-up display">
   <div id="hud"><div id="wrap">
     <section id="spd">
@@ -264,7 +229,6 @@ body:not([data-ghost="0"]) #lim small{display:none} /* tiny lettering smears int
       <div id="unit">MPH</div>
       <div id="turn" hidden><svg id="tIco" viewBox="0 0 24 24" aria-hidden="true"></svg><b id="tDist"></b><span id="tRoad"></span></div>
       <div id="warn" hidden><svg id="wIco" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="wTxt"></span><b id="wDist"></b></div>
-      <div id="msgChip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span id="msgTxt"></span></div>
       <div id="stats"></div>
     </section>
     <section id="mapBox" aria-hidden="true">
@@ -292,26 +256,20 @@ body.gtest #bar{opacity:0!important;pointer-events:none!important}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:28px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,rgba(0,0,0,.9) 32%);opacity:0;pointer-events:none;transition:opacity .25s}
 body.run.ctl #bar{opacity:1;pointer-events:auto}
 body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
-#status,#src{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
+#src{display:none}
+#status{flex:1 0 100%;text-align:center;color:var(--mute);font-size:14px}
 #attr{flex:1 0 100%;text-align:center;color:#6b717b;font-size:13px}
 </style>
-<div id="txt" hidden role="dialog" aria-label="Text by voice" aria-live="polite"><p id="txHead"></p><p id="txBody"></p><div class="tb"><button class="b on" id="txOpen">Open Messages</button><button class="b" id="txChange">Change message</button><button class="b" id="txCancel">Cancel</button></div></div>
 <div id="bar">
   <span id="status">Ready</span>
   <span id="src"></span>
-  <div id="mus" hidden><button class="mb2" id="mSrc" aria-haspopup="true" aria-expanded="false"><span id="mSt">Lofi</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none"/></svg></button><button class="mb2" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" fill="none"/><path d="M19 5.5 9 12l10 6.5z"/></svg></button><button class="mb2" id="mPlay" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z"/></svg></button><button class="mb2" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" fill="none"/><path d="M5 5.5 15 12 5 18.5z"/></svg></button><span id="mNow"></span><div id="mList" hidden></div><input type="file" id="mFiles" accept="audio/*" multiple hidden></div>
-  <button class="b" id="bMirror">Mirror</button>
-  <button class="b" id="bRot">Rotate 0°</button>
-  <button class="b" id="bZo" aria-label="Zoom map out">−</button>
-  <button class="b" id="bZi" aria-label="Zoom map in">+</button>
+  
   <button class="b" id="bMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button class="b" id="bText" aria-label="Text by voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
-  <button class="b" id="bFull">Full screen</button>
   <button class="b" id="bStop">Stop</button>
   <button id="bGirl" aria-label="Guide character" aria-pressed="false" title="Guide character"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" fill="currentColor"/></svg></button>
-  <button id="bMus" aria-label="Music" aria-expanded="false" title="Music"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5.5l11-2V16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/></svg></button>
+  
   <small id="attr">Map © Esri, HERE, Garmin · Road data © OpenStreetMap contributors · Traffic © TomTom · Routing © OSRM</small>
 </div>
 
@@ -354,7 +312,7 @@ body.run #start{display:none}
   <ol>
     <li>Lay the phone flat on the dash, screen up, top edge toward you.</li>
     <li>Turn screen brightness all the way up.</li>
-    <li>Leave Mirror on. If the reflection reads sideways or upside down, tap Rotate until it's right.</li>
+    <li>If the reflection reads sideways or upside down, open Settings and tap Rotate until it's right.</li>
   </ol>
   <p class="hint">Shows the posted speed limit and warns you about speed cameras, red-light cameras and railroad crossings. Add a free TomTom key in Settings for crashes, hazards, road work and closures.</p>
   <p class="note" id="frameNote" hidden>Inside Claude, location, map tiles and road data are blocked, so Demo drive is how to preview it here. For live GPS, open your hosted copy of this page on your phone.</p>
@@ -404,8 +362,31 @@ body.sheet #sheet{transform:none;visibility:visible}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings"><div class="in">
   <div class="sh"><h2>Settings</h2><button class="b on" id="bClose">Done</button></div>
-  <div class="row"><h3>HUD color</h3><div id="sw" class="seg"></div><p class="hint">White reflects brightest in daylight; green and amber are easier on the eyes at night.</p></div>
+  <div class="row"><h3>Placement</h3>
+    <div class="seg"><button class="b" data-p="dash">On the dash</button><button class="b" data-p="box">Mirror box</button></div>
+    <button class="b" id="bRot2">Rotate</button><button class="b" id="bFull">Full screen</button>
+    <p class="hint">On the dash, the windshield flips the picture once, so the app flips it back. In a box with a fold mirror, the two reflections cancel out and the app shows it straight; that also lets other apps, Apple Maps included, read correctly on the glass. Top of phone toward the glass: rotate to 180°. Phone sideways: 90° or 270°.</p>
+  </div>
+  <div class="row"><h3>Voice</h3>
+    <label class="chk"><input type="checkbox" id="voice"> Spoken directions</label>
+    <div class="seg"><button class="b" data-ve="phone">Phone voice</button><button class="b" data-ve="natural">Natural voice</button></div>
+    <div class="seg"><button class="b" data-vs="anime">Cute</button><button class="b" data-vs="std">Standard</button></div>
+    <div id="pvRow" class="seg"><select id="voiceName" aria-label="Phone voice"></select></div>
+    <div id="nvRow" class="seg" hidden><select id="nvVoice" aria-label="Natural voice"><option value="af_heart">Heart · warm</option><option value="af_bella">Bella · bright</option><option value="af_nicole">Nicole · soft</option><option value="af_sky">Sky · light</option><option value="bf_emma">Emma · British</option></select></div>
+    <button class="b" id="vTest">Test voice</button>
+    <p class="hint" id="nvMsg"></p>
+    <p class="hint">Natural voice sounds like a real person. It downloads once (about 90 MB, use Wi‑Fi), then works offline. If it isn’t ready in time for a turn, your phone’s voice says it instead. Your phone\u2019s own music keeps playing: the phone voice lowers it for a moment while it talks. On iPhone the natural voice and the mic can pause it; press play on your steering wheel to bring it back. Phone voices: on iPhone, the ones marked Premium or Enhanced sound best; download them in Settings, Accessibility, Spoken Content, Voices.</p>
+  </div>
+  <div class="row"><h3>Guide</h3><div class="seg"><button class="b" data-gd="">Off</button><button class="b" data-gd="hoshi">Hoshi</button><button class="b" data-gd="pip">Pip the penguin</button></div><p class="hint">A little character in the corner of the display. Dances when you’re stopped, points at your turns, cheers when you arrive. Also on the faint star in the control bar.</p></div>
+  <div class="row"><h3>Speed alert</h3>
+    <label class="chk"><input type="checkbox" id="alertOn"> Warn when speeding</label>
+    <label class="chk"><input type="checkbox" id="chime"> Chime</label>
+    <label class="rng">More than <input type="number" id="tol" min="0" max="30" step="1" inputmode="numeric" aria-label="Tolerance over the posted limit"> <span class="u">mph</span> over the posted limit</label>
+    <label class="rng">Where no limit is known, above <input type="number" id="limit" min="5" max="250" step="1" inputmode="numeric" aria-label="Fallback speed limit"> <span class="u">mph</span></label>
+  </div>
   <div class="row"><h3>Units</h3><div class="seg"><button class="b" data-u="mph">mph</button><button class="b" data-u="kmh">km/h</button></div></div>
+  <details class="more"><summary>More settings</summary>
+  <div class="row"><h3>HUD color</h3><div id="sw" class="seg"></div><p class="hint">White reflects brightest in daylight; green and amber are easier on the eyes at night.</p></div>
   <div class="row"><h3>Speedometer</h3>
     <label class="chk"><input type="checkbox" id="motion"> Use the motion sensor so slowing down shows right away</label>
     <label class="chk"><input type="checkbox" id="compass"> Turn the map and arrow with the phone’s compass</label>
@@ -415,17 +396,6 @@ body.sheet #sheet{transform:none;visibility:visible}
     <div class="seg"><button class="b" data-gh="0">Off</button><button class="b" data-gh="1">Bold</button><button class="b" data-gh="2">Extra bold</button></div>
     <button class="b" id="gCheck">Ghost check</button>
     <p class="hint">Both faces of the windshield glass reflect the screen, so you see a faint second copy. Bolder lines overlap their own ghost and read as one. The real cure is a HUD reflector film on the glass.</p>
-  </div>
-  <div class="row"><h3>Placement</h3>
-    <div class="seg"><button class="b" data-p="dash">On the dash</button><button class="b" data-p="box">Mirror box</button></div>
-    <button class="b" id="bRot2">Rotate</button>
-    <p class="hint">On the dash, the windshield flips the picture once, so the app flips it back. In a box with a fold mirror, the two reflections cancel out and the app shows it straight; that also lets other apps, Apple Maps included, read correctly on the glass. Top of phone toward the glass: rotate to 180°. Phone sideways: 90° or 270°.</p>
-  </div>
-  <div class="row"><h3>Speed alert</h3>
-    <label class="chk"><input type="checkbox" id="alertOn"> Warn when speeding</label>
-    <label class="chk"><input type="checkbox" id="chime"> Chime</label>
-    <label class="rng">More than <input type="number" id="tol" min="0" max="30" step="1" inputmode="numeric" aria-label="Tolerance over the posted limit"> <span class="u">mph</span> over the posted limit</label>
-    <label class="rng">Where no limit is known, above <input type="number" id="limit" min="5" max="250" step="1" inputmode="numeric" aria-label="Fallback speed limit"> <span class="u">mph</span></label>
   </div>
   <div class="row"><h3>Warnings</h3>
     <label class="chk"><input type="checkbox" id="wCam"> Speed and red-light cameras</label>
@@ -449,26 +419,13 @@ body.sheet #sheet{transform:none;visibility:visible}
     <button class="b" id="destOpen">Search destination</button><button class="b" id="destClr">Clear</button>
     <p class="hint" id="destMsg"></p>
   </div>
-  <div class="row"><h3>Texting</h3>
-    <div id="favList"></div>
-    <div class="seg" style="flex:1 0 100%"><input type="text" id="favName" placeholder="Name, the way you’ll say it" autocomplete="off" aria-label="Contact name"><input type="tel" id="favNum" placeholder="Phone number" autocomplete="off" aria-label="Phone number"><button class="b" id="favAdd">Add</button><button class="b" id="favPick" hidden>From contacts</button></div>
-    <p class="hint" id="favMsg">Tap the speech bubble or the mic and say “text Mom I’m on my way.” Your guide reads it back; say send, change or cancel. On iPhone, Messages opens with it filled in and you tap Send, so do that when you’re stopped. Names and numbers stay on this phone.</p>
-  </div>
-  <div class="row"><h3>Guide</h3><div class="seg"><button class="b" data-gd="">Off</button><button class="b" data-gd="hoshi">Hoshi</button><button class="b" data-gd="pip">Pip the penguin</button></div><p class="hint">A little character in the corner of the display. Dances when you’re stopped, points at your turns, cheers when you arrive. Also on the faint star in the control bar.</p></div>
-  <div class="row"><h3>Voice</h3>
-    <label class="chk"><input type="checkbox" id="voice"> Spoken directions</label>
-    <div class="seg"><button class="b" data-ve="phone">Phone voice</button><button class="b" data-ve="natural">Natural voice</button></div>
-    <div class="seg"><button class="b" data-vs="anime">Cute</button><button class="b" data-vs="std">Standard</button></div>
-    <div id="pvRow" class="seg"><select id="voiceName" aria-label="Phone voice"></select></div>
-    <div id="nvRow" class="seg" hidden><select id="nvVoice" aria-label="Natural voice"><option value="af_heart">Heart · warm</option><option value="af_bella">Bella · bright</option><option value="af_nicole">Nicole · soft</option><option value="af_sky">Sky · light</option><option value="bf_emma">Emma · British</option></select></div>
-    <button class="b" id="vTest">Test voice</button>
-    <p class="hint" id="nvMsg"></p>
-    <p class="hint">Natural voice sounds like a real person. It downloads once (about 90 MB, use Wi‑Fi), then works offline. If it isn’t ready in time for a turn, your phone’s voice says it instead. Your phone\u2019s own music keeps playing: the phone voice lowers it for a moment while it talks. On iPhone the natural voice and the mic can pause it; press play on your steering wheel to bring it back. Phone voices: on iPhone, the ones marked Premium or Enhanced sound best; download them in Settings, Accessibility, Spoken Content, Voices.</p>
-  </div>
   <div class="row"><h3>Trip</h3><span id="tripTxt"></span><button class="b" id="resetTrip">Reset trip</button></div>
+  </details>
 </div></div>
 
 <style>
+.more{border-top:1px solid var(--line);margin-top:6px}
+.more>summary{min-height:52px;display:flex;align-items:center;font-weight:600;font-size:17px;color:var(--mute);cursor:pointer}
 #find{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;background:var(--panel);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 body.find #find{display:flex}
 #find .in{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
@@ -498,13 +455,12 @@ body.find #find{display:flex}
 {
 const $=id=>document.getElementById(id);
 // your phone's own music (Bluetooth, Spotify, Apple Music) keeps playing: our sounds mix in instead of taking over
-let musOn=false;
-const amb=()=>{if(musOn)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}};amb();
+const amb=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}};amb();
 const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false,favs:[]};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:'',motion:true,ghost:0,compass:true,girl:false,guide:null,engine:'phone',nvVoice:'af_heart',station:'lofi',musUi:false};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 if(S.guide==null)S.guide=S.girl?'hoshi':'';
@@ -713,9 +669,9 @@ function apply(){
   $('tiles').style.filter=`brightness(1.2) contrast(${S.boost*2})`;
   $('mapBox').style.opacity=S.dim;
   $('wrap').classList.toggle('nomap',!S.map);
-  $('bMirror').classList.toggle('on',S.mirror);
+  
   document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',(b.dataset.p==='dash')===S.mirror));
-  $('bRot').textContent='Rotate '+S.rot+'°';$('bRot2').textContent='Rotate · '+S.rot+'°';
+  $('bRot2').textContent='Rotate · '+S.rot+'°';
   document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===S.units));
   document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===S.color));
   $('alertOn').checked=S.alertOn;$('chime').checked=S.chime;
@@ -1137,8 +1093,8 @@ function listen(){
   rec.onerror=e=>{$('fmsg').textContent=/not-allowed|service-not-allowed/.test(e.error)
     ?(inFrame?'The microphone is blocked inside Claude. It works in your hosted copy.':'Microphone access is off for this page. Allow it in your browser\u2019s site settings, or use the mic key on your keyboard.')
     :e.error==='no-speech'?'Didn\u2019t catch that. Tap the mic and try again.':e.error==='aborted'?'':'Voice input stopped. Tap the mic to try again.'};
-  rec.onend=()=>{on(false);rec=null;amb();if(TXRE.test(fin.trim())){closeFind();txStart(fin.trim());return}const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
-  try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address, or \u201ctext\u201d and a name.'}catch(e){rec=null;on(false)}
+  rec.onend=()=>{on(false);rec=null;amb();const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
+  try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address.'}catch(e){rec=null;on(false)}
 }
 
 /* ---------- turn-by-turn directions (OSRM routing on OpenStreetMap roads, no key) ---------- */
@@ -1251,21 +1207,21 @@ function pickVoice(){
   return (S.voiceName&&voices.find(v=>v.name===S.voiceName))||voices.find(v=>/^en/i.test(v.lang))||null; // list is sorted best-first
 }
 const cute=(a,b)=>S.vstyle==='std'?b:a;
-function phoneSpeak(t,queue,done){
+function phoneSpeak(t,queue){
   amb();
-  if(!window.speechSynthesis){if(done)done();return}
+  if(!window.speechSynthesis)return;
   try{
     if(!queue)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(t),v=pickVoice(),an=S.vstyle!=='std';
     if(v){u.voice=v;u.lang=v.lang}
     u.pitch=an?1.3:1;u.rate=an?1.08:1.03; // a lighter lift than before: high pitch is what made it sound robotic
-    u.onstart=()=>{girlTalk(Math.min(15000,t.length*85+800));musDuck(true)};u.onend=u.onerror=()=>{girlTalk(0);musDuck(false);if(done)done()};
+    u.onstart=()=>{girlTalk(Math.min(15000,t.length*85+800));musDuck(true)};u.onend=u.onerror=()=>{girlTalk(0);musDuck(false)};
     speechSynthesis.speak(u);
-  }catch(e){if(done)done()}
+  }catch(e){}
 }
-function speak(t,queue,done){
-  if(!S.voice||!t){if(done)done();return}
-  if(S.engine==='natural')nvSpeak(t,queue,done);else phoneSpeak(t,queue,done);
+function speak(t,queue){
+  if(!S.voice||!t)return;
+  if(S.engine==='natural')nvSpeak(t,queue);else phoneSpeak(t,queue);
 }
 const NVOICES=[['af_heart','Heart \u00b7 warm'],['af_bella','Bella \u00b7 bright'],['af_nicole','Nicole \u00b7 soft'],['af_sky','Sky \u00b7 light'],['bf_emma','Emma \u00b7 British']];
 const NV={tts:null,loading:null,audio:new Audio(),q:[],busy:false,cache:new Map(),chain:Promise.resolve(),unlocked:false};
@@ -1297,22 +1253,22 @@ function nvGen(t){
   if(NV.cache.size>40){const[k0,p0]=NV.cache.entries().next().value;NV.cache.delete(k0);p0.then(u=>URL.revokeObjectURL(u)).catch(()=>{})}
   return p;
 }
-function nvSpeak(t,queue,done){
+function nvSpeak(t,queue){
   if(!queue){NV.q.length=0;try{NV.audio.pause()}catch(e){}if(NV.busy){NV.busy=false;girlTalk(0);musDuck(false)}}
-  NV.q.push({t,at:performance.now(),done});nvGen(t).catch(()=>{});
+  NV.q.push({t,at:performance.now()});nvGen(t).catch(()=>{});
   if(!NV.busy)nvNext();
 }
 function nvNext(){
   const it=NV.q.shift();if(!it){NV.busy=false;return}
   NV.busy=true;let late=false;
-  const fall=()=>{if(late)return;late=true;phoneSpeak(it.t,true,it.done);NV.busy=false;nvNext()};
+  const fall=()=>{if(late)return;late=true;phoneSpeak(it.t,true);NV.busy=false;nvNext()};
   const timer=setTimeout(fall,NV.tts?2500:700); // not ready in time: the phone voice says it, so a turn is never missed
   nvGen(it.t).then(url=>{
     if(late)return;clearTimeout(timer);
     const a=NV.audio,an=S.vstyle!=='std';
     a.src=url;a.preservesPitch=a.webkitPreservesPitch=!an;a.defaultPlaybackRate=a.playbackRate=an?1.1:1; // Cute: a touch brighter and quicker
     a.onplaying=()=>{girlTalk(((a.duration||3)/a.playbackRate)*1000+300);musDuck(true)};
-    a.onended=a.onerror=()=>{if(a.src!==url)return;girlTalk(0);musDuck(false);NV.busy=false;if(it.done)it.done();nvNext()};
+    a.onended=a.onerror=()=>{if(a.src!==url)return;girlTalk(0);musDuck(false);NV.busy=false;nvNext()};
     const p=a.play();if(p)p.catch(()=>{late=false;fall()});
   }).catch(()=>{clearTimeout(timer);fall()});
 }
@@ -1349,10 +1305,10 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.mirror=b.datas
 $('bGps').onclick=()=>go('gps');$('bDemo').onclick=()=>go('demo');
 $('bStop').onclick=()=>stopAll();
 const rot=()=>{S.rot=(S.rot+90)%360;motionReset();apply();poke()};
-$('bRot').onclick=rot;$('bRot2').onclick=rot;
-$('bMirror').onclick=()=>{S.mirror=!S.mirror;motionReset();apply()};
-$('bZi').onclick=()=>{S.zoomOff=Math.min(3,S.zoomOff+.5);save()};
-$('bZo').onclick=()=>{S.zoomOff=Math.max(-7,S.zoomOff-.5);save()};
+$('bRot2').onclick=rot;
+
+
+
 $('bSet').onclick=()=>{document.body.classList.add('sheet');clearTimeout(hideT)};
 $('bClose').onclick=()=>{document.body.classList.remove('sheet');poke()};
 $('alertOn').onchange=e=>{S.alertOn=e.target.checked;apply()};
@@ -1448,228 +1404,7 @@ function setGuide(g){
 }
 $('bGirl').onclick=()=>{setGuide({'':'hoshi',hoshi:'pip',pip:''}[S.guide||'']);poke()}; // the faint star: off, Hoshi, Pip
 girlBtn();
-/* ---------- music: free internet radio or your own song files; car steering-wheel buttons work through Bluetooth ---------- */
-const STATIONS=[
-  {id:'lofi',n:'Lofi',u:'https://stream.laut.fm/lofi',laut:'lofi',by:'laut.fm'},
-  {id:'moe',n:'Anime & J-pop',u:'https://listen.moe/fallback',ws:'wss://listen.moe/gateway_v2',by:'LISTEN.moe'},
-  {id:'kpop',n:'K-pop',u:'https://listen.moe/kpop/fallback',ws:'wss://listen.moe/kpop/gateway_v2',by:'LISTEN.moe'},
-  {id:'chill',n:'Chillhop',u:'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/',by:'FluxFM'},
-  {id:'synth',n:'Synthwave',u:'https://stream.laut.fm/synthwave',laut:'synthwave',by:'laut.fm'},
-  {id:'rp',n:'Radio Paradise',u:'https://stream.radioparadise.com/mp3-192',by:'Radio Paradise'}];
-const MICO={play:'<path d="M7 4.8v14.4L19 12z"/>',pause:'<path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" stroke="none"/>'};
-const mu={a:new Audio(),files:[],fi:0,useFiles:false,want:false,now:'',ws:null,hb:0,poll:0,retry:0,rT:0,duck:false};
-mu.a.preload='none';
-const musSt=()=>STATIONS.find(s=>s.id===S.station)||STATIONS[0];
-const musName=()=>mu.useFiles&&mu.files.length?'Your songs':musSt().n;
-function musLoad(){
-  musMetaStop();mu.now='';
-  if(mu.useFiles&&mu.files.length){const f=mu.files[mu.fi];mu.a.src=f.url;mu.now=f.name}
-  else mu.a.src=musSt().u;
-  musShow();
-}
-function musPlay(){
-  mu.want=true;musOn=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!mu.a.getAttribute('src'))musLoad();
-  const p=mu.a.play();if(p)p.catch(()=>{if(mu.want){mu.now='Tap play to start';musShow()}});
-}
-function musPause(){
-  mu.want=false;musOn=false;amb();clearTimeout(mu.rT);mu.a.pause();
-  if(!mu.useFiles){mu.a.removeAttribute('src');mu.a.load()} // radio: resume live, not from an old buffer
-  musMetaStop();musShow();
-}
-function musStep(d){
-  if(mu.useFiles&&mu.files.length)mu.fi=(mu.fi+d+mu.files.length)%mu.files.length;
-  else{const i=STATIONS.indexOf(musSt());S.station=STATIONS[(i+d+STATIONS.length)%STATIONS.length].id;save()}
-  mu.retry=0;musLoad();if(mu.want)musPlay();
-}
-mu.a.addEventListener('playing',()=>{mu.retry=0;musMetaStart();musShow()});
-mu.a.addEventListener('pause',musShow);
-mu.a.addEventListener('ended',()=>{if(mu.useFiles)musStep(1);else if(mu.want){musLoad();musPlay()}});
-mu.a.addEventListener('error',()=>{
-  if(!mu.want||!mu.a.getAttribute('src'))return;
-  if(mu.useFiles){musStep(1);return}
-  mu.now=mu.retry<3?'Reconnecting…':'Can\u2019t reach '+musSt().n+' right now';musShow();
-  if(mu.retry++<3){clearTimeout(mu.rT);mu.rT=setTimeout(()=>{if(mu.want){musLoad();musPlay()}},4000)}
-});
-// song titles: LISTEN.moe sends them over a socket, laut.fm answers a quick request
-function musMetaStart(){
-  musMetaStop();if(mu.useFiles)return;const st=musSt();
-  if(st.ws){try{
-    const ws=mu.ws=new WebSocket(st.ws);
-    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-      if(m.op===0&&m.d&&m.d.heartbeat){clearInterval(mu.hb);mu.hb=setInterval(()=>{try{ws.send('{"op":9}')}catch(x){}},m.d.heartbeat)}
-      if(m.op===1&&m.d&&m.d.song){const s=m.d.song;mu.now=s.title+((s.artists||[]).length?' \u2014 '+s.artists.map(a=>a.nameRomaji||a.name).join(', '):'');musShow()}};
-  }catch(x){}}
-  else if(st.laut){
-    const get=()=>fetch('https://api.laut.fm/station/'+st.laut+'/current_song').then(r=>r.json()).then(j=>{if(musSt()===st&&!mu.useFiles){mu.now=j.title+(j.artist&&j.artist.name?' \u2014 '+j.artist.name:'');musShow()}}).catch(()=>{});
-    get();mu.poll=setInterval(get,20000);
-  }
-}
-function musMetaStop(){clearInterval(mu.hb);clearInterval(mu.poll);if(mu.ws){try{mu.ws.close()}catch(x){}mu.ws=null}}
-function musShow(){
-  const on=mu.want&&!mu.a.paused,st=musSt(),files=mu.useFiles&&mu.files.length;
-  $('mSt').textContent=musName();
-  $('mNow').textContent=mu.now||(files?'':st.by);
-  const pb=$('mPlay');pb.querySelector('svg').innerHTML=on?MICO.pause:MICO.play;pb.setAttribute('aria-label',on?'Pause':'Play');
-  $('bMus').classList.toggle('on',on);
-  if('mediaSession' in navigator){try{
-    navigator.mediaSession.metadata=new MediaMetadata({title:mu.now&&!/…|right now|Tap play/.test(mu.now)?mu.now:musName(),artist:files?'Your songs':st.n+' \u00b7 '+st.by,album:'Windshield HUD',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
-    navigator.mediaSession.playbackState=on?'playing':'paused';
-  }catch(x){}}
-}
-function musDuck(on){mu.duck=on;try{mu.a.volume=on?.25:1}catch(x){}} // the guide's voice talks over the music
-function musList(open){
-  const L=$('mList');if(open==null)open=L.hidden;L.hidden=!open;$('mSrc').setAttribute('aria-expanded',String(open));
-  if(!open){poke();return}
-  clearTimeout(hideT);
-  L.replaceChildren(...STATIONS.map(s=>{const b=document.createElement('button');b.className='mb2'+(!mu.useFiles&&s.id===S.station?' on':'');b.textContent=s.n;
-    b.onclick=()=>{S.station=s.id;mu.useFiles=false;mu.retry=0;save();musLoad();musPlay();musList(false)};return b}));
-  if(mu.files.length){const b=document.createElement('button');b.className='mb2'+(mu.useFiles?' on':'');b.textContent='Your songs ('+mu.files.length+')';
-    b.onclick=()=>{mu.useFiles=true;musLoad();musPlay();musList(false)};L.append(b)}
-  const f=document.createElement('button');f.className='mb2';f.textContent=mu.files.length?'Pick other songs…':'Your songs…';f.onclick=()=>$('mFiles').click();L.append(f);
-  const n=document.createElement('small');n.textContent='Radio streams: laut.fm, LISTEN.moe, FluxFM, Radio Paradise';L.append(n);
-}
-$('mFiles').onchange=e=>{
-  const fs=[...e.target.files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|flac|opus)$/i.test(f.name));if(!fs.length)return;
-  mu.files.forEach(f=>URL.revokeObjectURL(f.url));
-  mu.files=fs.map(f=>({url:URL.createObjectURL(f),name:f.name.replace(/\.[^.]+$/,'')}));mu.fi=0;mu.useFiles=true;e.target.value='';
-  musLoad();musPlay();musList(false);
-};
-$('bMus').onclick=()=>{S.musUi=!S.musUi;save();$('mus').hidden=!S.musUi;$('bMus').classList.toggle('open',S.musUi);$('bMus').setAttribute('aria-expanded',String(S.musUi));if(!S.musUi)$('mList').hidden=true;poke()};
-$('mSrc').onclick=()=>musList();
-$('mPlay').onclick=()=>{if(mu.want&&!mu.a.paused)musPause();else musPlay()};
-$('mPrev').onclick=()=>musStep(-1);$('mNext').onclick=()=>musStep(1);
-$('stage').addEventListener('pointerdown',()=>{$('mList').hidden=true});
-if('mediaSession' in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(x){}};
-  h('play',musPlay);h('pause',musPause);h('stop',musPause);h('nexttrack',()=>musStep(1));h('previoustrack',()=>musStep(-1))}
-$('mus').hidden=!S.musUi;$('bMus').classList.toggle('open',!!S.musUi);$('bMus').setAttribute('aria-expanded',String(!!S.musUi));musShow();
-/* ---------- text by voice: say it, hear it read back, then Messages opens with it filled in (you tap Send) ---------- */
-// web pages can't read or send texts on their own, so this composes the message hands-free and hands it to Messages
-const TX={on:false,step:'',to:null,name:'',msg:'',tries:0,live:false};
-const nrm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
-function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
-const tidy=s=>{s=String(s||'').trim().replace(/^(that|saying|to say|and say|say)\s+/i,'');return s?s[0].toUpperCase()+s.slice(1):''};
-// "mom i'm running late" -> Mom + "I'm running late", matching saved names even when speech-to-text spells them a little differently
-function txResolve(rest){
-  const words=String(rest).trim().split(/\s+/).filter(Boolean),n=nrm(rest),favs=[...(S.favs||[])].sort((a,b)=>b.n.length-a.n.length);
-  const keys=c=>{const cn=nrm(c.n);return cn?[cn,cn.split(' ')[0]]:[]}; // full name, or just the first name
-  for(const c of favs)for(const key of keys(c)){const k=key.split(' ').length;
-    if(n===key||n.startsWith(key+' '))return{c,name:c.n,msg:tidy(words.slice(k).join(' '))}}
-  let best=null;
-  for(const k of[2,1])for(const c of favs)for(const key of keys(c)){const w=nrm(words.slice(0,k).join(' ')),s=sim(w,key);
-    if((s>=.72||(key.length>=3&&lev(w,key)<=1))&&(!best||s>best.s))best={s,c,k}} // close enough: "mam" is Mom
-  if(best)return{c:best.c,name:best.c.n,msg:tidy(words.slice(best.k).join(' '))};
-  const nm=(words[0]||'').replace(/^./,x=>x.toUpperCase());
-  return{c:null,name:nm,msg:tidy(words.slice(1).join(' '))};
-}
-const TXRE=/^(?:ok(?:ay)?,?\s+)?(?:please\s+)?(?:send\s+(?:a\s+)?(?:text|message)(?:\s+to)?|text\s+message|text|message)\s+/i;
-// speak, then call back when done (or after a safety timeout: some phones never say they finished)
-function say(t,done){
-  let fin=false;const go=()=>{if(fin)return;fin=true;clearTimeout(st);if(done)setTimeout(done,250)};
-  const st=setTimeout(go,Math.max(3000,t.length*95)+1500);
-  const o=S.voice;S.voice=true;speak(t,false,go);S.voice=o;
-}
-// listen for one answer; null means the microphone is unavailable
-function hear(cb){
-  if(!SR){cb(null);return}
-  if(rec)try{rec.abort()}catch(e){}
-  let fin='',done=false;const r=new SR();rec=r;
-  r.lang=navigator.language||'en-US';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
-  const end=v=>{if(done)return;done=true;clearTimeout(to);if(rec===r)rec=null;amb();TX.live=false;txShow();try{r.abort()}catch(e){}cb(v)};
-  const to=setTimeout(()=>end(fin.trim()),9000);
-  r.onresult=e=>{fin='';for(const x of e.results)fin+=x[0].transcript};
-  r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error))end(null)};
-  r.onend=()=>end(fin.trim());
-  try{r.start();TX.live=true;txShow()}catch(e){end(null)}
-}
-function txStart(utter){
-  if(rec)try{rec.abort()}catch(e){}
-  Object.assign(TX,{on:true,step:'who',to:null,name:'',msg:'',tries:0});musDuck(true);txShow();
-  if(!SR){txHead('Voice input isn\u2019t available in this browser.');say('Voice input isn\u2019t available in this browser.',txEnd);return}
-  if(utter&&TXRE.test(utter)){const rest=utter.replace(TXRE,'');if(rest.trim()){txGot(txResolve(rest));return}}
-  txAskWho();
-}
-function txAskWho(){
-  TX.step='who';txShow();
-  say(cute('Who should I text?','Who is the message for?'),()=>hear(v=>{
-    if(!TX.on)return;if(v==null)return txMicOff();
-    if(!v)return txRetry(txAskWho);
-    if(/^(cancel|stop|never ?mind|forget it)\b/i.test(v))return txCancel();
-    txGot(txResolve(v.replace(TXRE,'')));
-  }));
-}
-function txGot(r){
-  TX.to=r.c;TX.name=r.name||'them';TX.tries=0;
-  const next=()=>r.msg?(TX.msg=r.msg,txReadBack()):txAskMsg();
-  if(!r.c)say(cute('I don\u2019t have '+TX.name+' saved, so you\u2019ll pick them in Messages.','I don\u2019t have '+TX.name+' saved. You\u2019ll pick them in Messages.'),next);
-  else next();
-}
-function txAskMsg(){
-  TX.step='msg';TX.msg='';txShow();
-  say(cute('What should I say to '+TX.name+'?','What is the message?'),()=>hear(v=>{
-    if(!TX.on)return;if(v==null)return txMicOff();
-    if(!v)return txRetry(txAskMsg);
-    if(/^(cancel|stop|never ?mind|forget it)$/i.test(v.trim()))return txCancel();
-    TX.msg=tidy(v);TX.tries=0;txReadBack();
-  }));
-}
-function txReadBack(){
-  TX.step='confirm';txShow();
-  say('To '+TX.name+': '+TX.msg+'. '+cute('Say send, change, or cancel!','Say send, change, or cancel.'),()=>hear(v=>{
-    if(!TX.on)return;if(v==null)return txReady();
-    const a=nrm(v);
-    if(/\b(send|yes|yeah|yep|sure|ok|okay|do it|correct|perfect)\b/.test(a))return txReady();
-    if(/\b(change|redo|again|edit|different|wrong|fix)\b/.test(a))return txAskMsg();
-    if(/\b(cancel|stop|no|never ?mind|forget)\b/.test(a))return txCancel();
-    if(++TX.tries<2)return say(cute('Sorry! Send, change, or cancel?','Say send, change, or cancel.'),()=>{TX.tries++;txReadBack()});
-    txReady();
-  }));
-}
-function txReady(){
-  TX.step='ready';musDuck(false);txShow();
-  if(!mode||spd<2.2){say(cute('Opening Messages! Tap Send.','Opening Messages. Tap Send.'),()=>{});txOpen()}
-  else say(cute('Got it! It\u2019s ready. Tap Open Messages when you\u2019re stopped.','It\u2019s ready. Tap Open Messages when you\u2019re stopped.'),()=>{});
-}
-function txOpen(){
-  const num=TX.to?String(TX.to.p).replace(/[^\d+]/g,''):'';
-  const url='sms:'+num+'?&body='+encodeURIComponent(TX.msg); // this form works on iPhone and Android
-  try{const l=document.createElement('a');l.href=url;l.click()}catch(e){}
-  setTimeout(()=>{if(TX.step==='ready')txEnd()},1500);
-}
-function txRetry(fn){if(++TX.tries>2)return txCancel(true);say(cute('Sorry, I didn\u2019t catch that!','Sorry, I didn\u2019t catch that.'),fn)}
-function txMicOff(){txHead(inFrame?'The microphone is blocked inside Claude.':'Microphone access is off for this page.');say(cute('I can\u2019t hear you! Turn on the microphone for this page.','The microphone is off for this page.'),()=>setTimeout(txEnd,2500))}
-function txCancel(quiet){if(!quiet)say(cute('Okay, cancelled!','Cancelled.'),()=>{});else say('Let\u2019s try later.',()=>{});txEnd()}
-function txEnd(){if(rec)try{rec.abort()}catch(e){}Object.assign(TX,{on:false,step:'',live:false});musDuck(false);txShow()}
-const txHead=t=>{$('txHead').textContent=t};
-// the card is for your hands (not mirrored); the chip on the HUD shows a word or two, never the message itself
-function txShow(){
-  const st=TX.step,still=!mode||spd<2.2;
-  $('txt').hidden=!TX.on||(!still&&!document.body.classList.contains('ctl')); // while moving the card would cover your speed: the chip and the voice carry it until you stop or tap the screen
-  $('msgChip').hidden=!TX.on||!mode;
-  if(!TX.on)return;
-  const head={who:'Who should I text?',msg:'Text to '+TX.name,confirm:'Text to '+TX.name,ready:'Ready for '+TX.name}[st]||'Text';
-  txHead(TX.live?(st==='who'?'Listening\u2026 say a name':'Listening\u2026'):head);
-  $('txBody').textContent=st==='msg'?'Say your message.':(st==='confirm'||st==='ready')?(still?TX.msg:(st==='ready'?'Tap Open Messages when you\u2019re stopped.':'Read back to you by voice.')):'';
-  $('txOpen').hidden=!(st==='confirm'||st==='ready');$('txChange').hidden=!(st==='confirm'||st==='ready');
-  $('msgTxt').textContent=TX.live?'Listening':st==='confirm'?'Send?':st==='ready'?'Ready':st==='who'?'Text':'To '+TX.name;
-  $('msgChip').classList.toggle('live',TX.live);
-}
-setInterval(()=>{if(TX.on)txShow()},1000);
-$('bText').onclick=()=>{if(TX.on)txCancel();else{if(S.engine==='natural')nvUnlock();txStart()}};
-$('txOpen').onclick=()=>{TX.step='ready';txOpen()};
-$('txChange').onclick=()=>{TX.tries=0;txAskMsg()};
-$('txCancel').onclick=()=>txCancel();
-// favorites: who you can text by name
-function favRender(){
-  const L=$('favList');L.replaceChildren(...(S.favs||[]).map((f,i)=>{const d=document.createElement('div');d.className='fv';
-    const n=document.createElement('span');n.textContent=f.n;const p=document.createElement('small');p.textContent=f.p;
-    const x=document.createElement('button');x.className='b';x.textContent='Remove';x.setAttribute('aria-label','Remove '+f.n);x.onclick=()=>{S.favs.splice(i,1);save();favRender()};
-    d.append(n,p,x);return d}));
-}
-function favAdd(n,p){n=String(n||'').trim();p=String(p||'').trim();if(!n||!/\d{3,}/.test(p))return false;S.favs=(S.favs||[]).filter(f=>nrm(f.n)!==nrm(n));S.favs.push({n,p});save();favRender();return true}
-$('favAdd').onclick=()=>{if(favAdd($('favName').value,$('favNum').value)){$('favName').value='';$('favNum').value=''}else $('favMsg').textContent='Add a name and a phone number.'};
-if(navigator.contacts&&navigator.contacts.select){$('favPick').hidden=false;$('favPick').onclick=async()=>{try{const cs=await navigator.contacts.select(['name','tel'],{multiple:true});for(const c of cs)if(c.tel&&c.tel[0])favAdd((c.name&&c.name[0])||c.tel[0],c.tel[0])}catch(e){}}}
-favRender();
+const musDuck=()=>{}; // your phone's own music plays; nothing to turn down here
 $('bar').addEventListener('pointerdown',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
@@ -1696,7 +1431,7 @@ function boot(d){
   $('frameNote').hidden=!inFrame;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('a2hs').hidden=inFrame||!!standalone;
-  if(!SR){$('fMic').hidden=true;$('bMic').hidden=true;$('bText').hidden=true}
+  if(!SR){$('fMic').hidden=true;$('bMic').hidden=true}
   if(installed()){$('bFull').hidden=true;$('bFull0').hidden=true}
   try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
   navReset();apply();sizeC();requestAnimationFrame(frame);
