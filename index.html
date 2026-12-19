@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Windshield HUD</title>
-<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows speed, the posted speed limit, turn-by-turn directions with street names, warnings for cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map with the route in pink. Includes destination search, spoken directions, speeding alerts, mirror-box mode and a demo drive. Similar to a car HUD navigation app.">
+<meta name="claude:search" content="A windshield heads-up display for driving: lay a phone flat on the dashboard and its mirrored screen reflects in the glass as a floating speedometer. Shows speed, the posted speed limit, turn-by-turn directions with street names, warnings for cameras, railroad crossings and traffic incidents, a compass heading tape and a heading-up dark map with the route in pink. Includes destination search by typing or voice, spoken directions in an anime-style or standard voice, speeding alerts, mirror-box mode and a demo drive. Similar to a car HUD navigation app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -113,6 +113,7 @@ body.sheet #bar,body.find #bar{opacity:0;pointer-events:none}
   <button class="b" id="bRot">Rotate 0°</button>
   <button class="b" id="bZo" aria-label="Zoom map out">−</button>
   <button class="b" id="bZi" aria-label="Zoom map in">+</button>
+  <button class="b" id="bMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="b" id="bDest">Destination</button>
   <button class="b" id="bSet">Settings</button>
   <button class="b" id="bStop">Stop</button>
@@ -187,7 +188,8 @@ body.sheet #sheet{transform:none;visibility:visible}
 .rng input[type=range]{flex:1;accent-color:#fff}
 #limit,#tol{width:80px}
 #ttKey{flex:1 1 220px}
-#sheet input[type=number],#sheet input[type=text],#sheet input[type=password]{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
+#voiceName{flex:1 1 200px}
+#sheet input[type=number],#sheet input[type=text],#sheet input[type=password],#sheet select{min-height:44px;font-size:16px;background:#000;border:1px solid var(--line);border-radius:10px;padding:0 12px;-webkit-user-select:text;user-select:text}
 </style>
 <div id="sheet" role="dialog" aria-label="Settings"><div class="in">
   <div class="sh"><h2>Settings</h2><button class="b on" id="bClose">Done</button></div>
@@ -224,8 +226,14 @@ body.sheet #sheet{transform:none;visibility:visible}
   </div>
   <div class="row"><h3>Destination</h3>
     <button class="b" id="destOpen">Search destination</button><button class="b" id="destClr">Clear</button>
-    <label class="chk"><input type="checkbox" id="voice"> Spoken directions</label>
     <p class="hint" id="destMsg"></p>
+  </div>
+  <div class="row"><h3>Voice</h3>
+    <label class="chk"><input type="checkbox" id="voice"> Spoken directions</label>
+    <div class="seg"><button class="b" data-vs="anime">Anime</button><button class="b" data-vs="std">Standard</button></div>
+    <select id="voiceName" aria-label="Voice"></select>
+    <button class="b" id="vTest">Test voice</button>
+    <p class="hint">Anime raises the pitch and adds some cheer. Voices come from your phone; on iPhone you can download more in Settings, Accessibility, Spoken Content, Voices.</p>
   </div>
   <div class="row"><h3>Trip</h3><span id="tripTxt"></span><button class="b" id="resetTrip">Reset trip</button></div>
 </div></div>
@@ -234,8 +242,13 @@ body.sheet #sheet{transform:none;visibility:visible}
 #find{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;background:var(--panel);padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 body.find #find{display:flex}
 #find .in{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
-#fq{width:100%;min-height:52px;font-size:18px;background:#000;border:1px solid var(--line);border-radius:12px;padding:0 14px;-webkit-user-select:text;user-select:text}
+#fq{flex:1;width:100%;min-height:52px;font-size:18px;background:#000;border:1px solid var(--line);border-radius:12px;padding:0 14px;-webkit-user-select:text;user-select:text}
 #fmsg{color:var(--mute);font-size:14px;margin:0}
+.frow{display:flex;gap:8px}
+#fMic{min-width:52px;min-height:52px;padding:0;display:grid;place-items:center}
+#fMic.on,#bMic.on{background:#ff4fb8;border-color:#ff4fb8;color:#000;animation:blink 1s steps(2) infinite}
+#bMic{display:grid;place-items:center;padding:0 12px}
+#bMic[hidden],#fMic[hidden]{display:none}
 #fmsg:empty{display:none}
 #fres{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 #fres button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:56px;text-align:left;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -245,7 +258,7 @@ body.find #find{display:flex}
 </style>
 <div id="find" role="dialog" aria-label="Search destination"><div class="in">
   <div class="sh"><h2>Where to?</h2><button class="b on" id="fClose">Done</button></div>
-  <input type="search" id="fq" placeholder="Search a place or address" autocomplete="off" enterkeyhint="search" aria-label="Search a place or address">
+  <div class="frow"><input type="search" id="fq" placeholder="Search a place or address" autocomplete="off" enterkeyhint="search" aria-label="Search a place or address"><button class="b" id="fMic" aria-label="Say a destination"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
   <p id="fmsg"></p>
   <ul id="fres"></ul>
   <button class="b" id="fClear">Clear destination</button>
@@ -258,7 +271,7 @@ const R=Math.PI/180,TS=256;
 const COL={White:'#ffffff',Green:'#62ff9e',Cyan:'#62e6ff',Amber:'#ffbb55'};
 const U={mph:{v:2.236936,l:'MPH',s:'mph'},kmh:{v:3.6,l:'KM/H',s:'km/h'}};
 const CARD=['N','NE','E','SE','S','SW','W','NW'];
-const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true};
+const DEF={mirror:true,rot:0,units:'mph',color:'White',alertOn:true,tol:5,limit:65,chime:true,map:true,boost:2.5,dim:0.85,zoomOff:0,dest:null,trip:0,max:0,wCam:true,wRail:true,wInc:true,wChime:true,tt:'',nightOn:true,nightB:0.55,recent:[],last:null,voice:true,vstyle:'anime',voiceName:''};
 const S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
@@ -476,6 +489,8 @@ function apply(){
   document.querySelectorAll('.u').forEach(e=>{e.textContent=U[S.units].s});
   for(const k of['wCam','wRail','wInc','wChime','nightOn','voice'])$(k).checked=S[k];
   $('nightB').value=S.nightB;
+  document.querySelectorAll('[data-vs]').forEach(b=>b.classList.toggle('on',b.dataset.vs===S.vstyle));
+  if($('voiceName').options.length)$('voiceName').value=S.voiceName;
   if(document.activeElement!==$('ttKey'))$('ttKey').value=S.tt;
   $('mapOn').checked=S.map;$('boost').value=S.boost;$('dim').value=S.dim;
   $('destMsg').textContent=S.dest?'Going to '+S.dest.label:'No destination set. The heading tape and map will point to one once you add it.';
@@ -708,15 +723,15 @@ function poke(){document.body.classList.add('ctl');clearTimeout(hideT);hideT=set
 /* ---------- destination search (Photon: OpenStreetMap places, no key; nearby results first) ---------- */
 let fT=null,fSeq=0;
 const here=()=>fix?[fix.lat,fix.lon]:S.last;
-function openFind(){
-  document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();setTimeout(()=>$('fq').focus(),60);
+function openFind(noFocus){
+  document.body.classList.add('find');clearTimeout(hideT);$('fq').value='';listRecent();if(noFocus!==true)setTimeout(()=>$('fq').focus(),60);
   // no position yet (GPS never started on this phone): ask once, so nearby places rank first
   if(!here()&&navigator.geolocation&&!inFrame)navigator.geolocation.getCurrentPosition(p=>{
     S.last=[+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)];save();
     const q=$('fq').value.trim();if(q.length>=3)search(q);else listRecent();
   },()=>{},{maximumAge:600000,timeout:10000});
 }
-function closeFind(){document.body.classList.remove('find');if(mode)poke()}
+function closeFind(){if(rec)rec.abort();document.body.classList.remove('find');if(mode)poke()}
 function pickDest(d){S.dest=d;S.recent=[d,...(S.recent||[]).filter(r=>r.label!==d.label)].slice(0,5);navReset();apply();closeFind();if(fix)getRoute()}
 function renderRes(list,msg){
   const ul=$('fres'),h=here();ul.replaceChildren();$('fmsg').textContent=msg||'';
@@ -727,9 +742,9 @@ function renderRes(list,msg){
   }
 }
 const listRecent=()=>renderRes(S.recent||[],(S.recent||[]).length?'Recent':'Type a place, business or address. Places near you come first.');
-async function search(q){
+async function search(q,auto){
   const seq=++fSeq,ll=q.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
-  if(ll&&Math.abs(+ll[1])<=90&&Math.abs(+ll[2])<=180){renderRes([{lat:+ll[1],lon:+ll[2],label:(+ll[1]).toFixed(4)+', '+(+ll[2]).toFixed(4),sub:'Coordinates'}]);return}
+  if(ll&&Math.abs(+ll[1])<=90&&Math.abs(+ll[2])<=180){const d={lat:+ll[1],lon:+ll[2],label:(+ll[1]).toFixed(4)+', '+(+ll[2]).toFixed(4),sub:'Coordinates'};renderRes([d]);if(auto)voicePick(d);return}
   const h=here();$('fmsg').textContent='Searching\u2026';
   try{
     const r=await fetch('https://photon.komoot.io/api/?limit=8&lang=en&q='+encodeURIComponent(q)+(h?'&lat='+h[0].toFixed(3)+'&lon='+h[1].toFixed(3):''));
@@ -740,7 +755,26 @@ async function search(q){
       return c.length===2?{lat:+c[1],lon:+c[0],label,sub}:null;
     }).filter(Boolean);
     renderRes(list,list.length?'':'No matches. Try adding the city.');
+    if(auto)list[0]?voicePick(list[0]):speak(cute('Hmm, I couldn\'t find that one. Try again?','No matches found.'));
   }catch(e){if(seq===fSeq)renderRes([],inFrame?'Search is blocked inside Claude. It works in your hosted copy.':'Couldn\u2019t search right now. Check your connection, or paste coordinates like 40.7484, -73.9857.')}
+}
+
+// spoken destination: the browser's speech recognition; when you speak, the top (nearest) match is picked
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const clean=t=>t.trim().replace(/^(ok(ay)?,?\s+)?(please\s+)?(navigate|directions|take me|drive( me)?|go|get me|head|route me)(\s+over)?(\s+to)?\s+/i,'').replace(/[.?!]+$/,'');
+function voicePick(d){pickDest({lat:d.lat,lon:d.lon,label:d.label,sub:d.sub||''});speak(cute('Okay! Going to '+d.label+'!','Going to '+d.label+'.'))}
+function listen(){
+  const mics=[$('fMic'),$('bMic')],on=x=>mics.forEach(m=>m.classList.toggle('on',x));
+  if(!SR){$('fmsg').textContent='Voice input isn\u2019t available in this browser. Use the mic key on your keyboard instead.';return}
+  if(rec){rec.abort();return}
+  try{speechSynthesis.cancel()}catch(e){}
+  let fin='';rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}$('fq').value=t};
+  rec.onerror=e=>{$('fmsg').textContent=/not-allowed|service-not-allowed/.test(e.error)
+    ?(inFrame?'The microphone is blocked inside Claude. It works in your hosted copy.':'Microphone access is off for this page. Allow it in your browser\u2019s site settings, or use the mic key on your keyboard.')
+    :e.error==='no-speech'?'Didn\u2019t catch that. Tap the mic and try again.':e.error==='aborted'?'':'Voice input stopped. Tap the mic to try again.'};
+  rec.onend=()=>{on(false);rec=null;const q=clean(fin);if(q){$('fq').value=q;search(q,true)}};
+  try{rec.start();on(true);$('fmsg').textContent='Listening\u2026 say a place or an address.'}catch(e){rec=null;on(false)}
 }
 
 /* ---------- turn-by-turn directions (OSRM routing on OpenStreetMap roads, no key) ---------- */
@@ -775,7 +809,9 @@ function setRoute(rt){
   const re=nav.reroute;
   Object.assign(nav,{line,cum,steps,total:cum.at(-1),dur:rt.duration||0,along:0,seg:1,off:0,fail:0,said:{},done:false,next:null,reroute:false});
   dataSt.route='ok';
-  speak(re?'Rerouting.':'Route set, '+spokenDist(nav.total)+', about '+Math.max(1,Math.round(nav.dur/60))+' minutes.');
+  if(fix)navStep(fix.lat,fix.lon,fix.spd,fix.acc); // show the first turn right away, before the car moves
+  const mins=Math.max(1,Math.round(nav.dur/60));
+  speak(re?cute('Oopsie! Finding a new way for you!','Rerouting.'):cute('Yosh, let\'s go! '+spokenDist(nav.total)+', about '+mins+' minutes!','Route set, '+spokenDist(nav.total)+', about '+mins+' minutes.'),true);
 }
 // called on every position: where are we on the route, what is the next turn, is it time to say it
 function navStep(lat,lon,v,acc){
@@ -791,14 +827,14 @@ function navStep(lat,lon,v,acc){
   if(!best||best.d>Math.max(45,acc*1.5)){if(v>2&&++nav.off>=3){nav.reroute=true;getRoute()}} // off the route: find a new one
   else{nav.off=0;nav.seg=best.i;nav.along=best.al}
   if(nav.total-nav.along<30||hav(lat,lon,S.dest.lat,S.dest.lon)<35){
-    nav.done=true;nav.next={type:'arrive',mod:'',dist:0};speak('You have arrived'+(S.dest.label?' at '+S.dest.label:'')+'.');
+    nav.done=true;nav.next={type:'arrive',mod:'',dist:0};speak(cute('Yay! We made it'+(S.dest.label?' to '+S.dest.label:'')+'!','You have arrived'+(S.dest.label?' at '+S.dest.label:'')+'.'));
     setTimeout(()=>{if(nav.done){nav.next=null;$('turn').hidden=true;$('spd').classList.remove('nav')}},30000);
     return;
   }
   const i=nav.steps.findIndex(x=>x.type!=='depart'&&x.at>nav.along+5);if(i<0)return;
   const st=nav.steps[i],dist=st.at-nav.along,said=nav.said[i]||0;nav.next={...st,dist,i};
-  if(said<1&&dist>160&&dist<=Math.max(320,v*22)){nav.said[i]=1;speak('In '+spokenDist(dist)+', '+instr(st).replace(/^./,c=>c.toLowerCase())+'.')}
-  else if(said<2&&st.type!=='arrive'&&dist<=Math.max(50,v*6)){nav.said[i]=2;speak(instr(st)+'.');if(!S.voice&&S.chime)beep(880,1)}
+  if(said<1&&dist>160&&dist<=Math.max(320,v*22)){nav.said[i]=1;speak('In '+spokenDist(dist)+', '+instr(st).replace(/^./,c=>c.toLowerCase())+cute('!','.'))}
+  else if(said<2&&st.type!=='arrive'&&dist<=Math.max(50,v*6)){nav.said[i]=2;speak(instr(st)+cute(' now!','.'));if(!S.voice&&S.chime)beep(880,1)}
 }
 const rname=n=>n.name||n.ref||(n.dest?String(n.dest).split(',')[0]:'');
 const DIRW={left:'left',right:'right','slight left':'slightly left','slight right':'slightly right','sharp left':'sharp left','sharp right':'sharp right',straight:'straight',uturn:'U-turn'};
@@ -839,7 +875,26 @@ function spokenDist(m){
   if(mi<0.35)return 'a quarter mile';if(mi<0.65)return 'half a mile';if(mi<0.9)return 'three quarters of a mile';
   const t=mi.toFixed(1).replace(/\.0$/,'');return t+(t==='1'?' mile':' miles');
 }
-function speak(t){if(!S.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.03;speechSynthesis.speak(u)}catch(e){}}
+// voices: the phone's own text-to-speech; "anime" = a bright female voice pitched up, with cheerier lines
+let voices=[];
+const FEM=/samantha|karen|moira|tessa|victoria|ava|allison|susan|zira|aria|jenny|serena|fiona|nicky|female|google us english/i;
+function loadVoices(){
+  try{voices=speechSynthesis.getVoices().filter(v=>/^(en|ja)/i.test(v.lang))}catch(e){voices=[]}
+  const sel=$('voiceName');sel.replaceChildren(new Option('Automatic',''),...voices.map(v=>new Option(v.name+' ('+v.lang+')',v.name)));sel.value=S.voiceName;
+}
+function pickVoice(){
+  return (S.voiceName&&voices.find(v=>v.name===S.voiceName))||voices.find(v=>/^en/i.test(v.lang)&&FEM.test(v.name))||voices.find(v=>/^en/i.test(v.lang))||null;
+}
+const cute=(a,b)=>S.vstyle==='std'?b:a;
+function speak(t,queue){
+  if(!S.voice||!window.speechSynthesis)return;
+  try{
+    if(!queue)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t),v=pickVoice(),an=S.vstyle!=='std';
+    if(v){u.voice=v;u.lang=v.lang}
+    u.pitch=an?1.75:1;u.rate=an?1.1:1.03;speechSynthesis.speak(u);
+  }catch(e){}
+}
 function showTurn(){
   const el=$('turn'),n=nav.next,on=!!(S.dest&&n);
   $('spd').classList.toggle('nav',on);
@@ -886,6 +941,10 @@ $('dim').oninput=e=>{S.dim=+e.target.value;apply()};
 $('destClr').onclick=()=>{S.dest=null;navReset();apply()};
 $('destOpen').onclick=()=>{document.body.classList.remove('sheet');openFind()};
 $('bDest').onclick=openFind;$('bDest0').onclick=openFind;
+$('fMic').onclick=listen;$('bMic').onclick=()=>{openFind(true);listen()};
+document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{S.vstyle=b.dataset.vs;apply()});
+$('voiceName').onchange=e=>{S.voiceName=e.target.value;save()};
+$('vTest').onclick=()=>{const o=S.voice;S.voice=true;speak(cute('Hi! I\'ll be your guide today. In a quarter mile, turn right onto Main Street!','In a quarter mile, turn right onto Main Street.'));S.voice=o};
 $('fClose').onclick=closeFind;$('fClear').onclick=()=>{S.dest=null;navReset();apply();closeFind()};
 $('fq').oninput=e=>{clearTimeout(fT);const q=e.target.value.trim();if(q.length<3){fSeq++;listRecent();return}fT=setTimeout(()=>search(q),350)};
 $('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);const q=e.target.value.trim();if(q)search(q);e.target.blur()}};
@@ -916,6 +975,8 @@ function boot(d){
   $('frameNote').hidden=!inFrame;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('a2hs').hidden=inFrame||!!standalone;
+  if(!SR){$('fMic').hidden=true;$('bMic').hidden=true}
+  try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
   navReset();apply();sizeC();requestAnimationFrame(frame);
 }
 const H=window.claude?.hot;
