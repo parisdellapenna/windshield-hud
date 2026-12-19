@@ -33,7 +33,7 @@ button,input{font:inherit;color:inherit}
 <body>
 
 <style>
-#stage{position:fixed;inset:0;background:#000;overflow:hidden}
+#stage{position:fixed;inset:0;background:#000;overflow:hidden;touch-action:none} /* we handle pinch ourselves */
 #hud{position:absolute;left:50%;top:50%;container:hud/size;color:var(--hud)}
 #wrap{position:absolute;inset:0;display:grid;grid-template-rows:45fr 55fr} /* map gets 55% of the HUD */
 #spd{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4cqmin 4cqmin 0}
@@ -337,7 +337,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('hud.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hud.v1',JSON.stringify(S))}catch(e){}};
 let inFrame=true;try{inFrame=self!==top}catch(e){}
 
-let mode=null,fix=null,disp=null,spd=0,hT=0,hD=0,zD=16,trail=[],watch=null,demoT=null,wake=null,actx=null,over=false,hideT=null,dpr=1,tilesOk=0,tilesBad=0,lastSave=0,lastFrame=0;
+let mode=null,fix=null,disp=null,spd=0,hT=0,hD=0,zD=16,trail=[],watch=null,demoT=null,wake=null,actx=null,over=false,hideT=null,dpr=1,tilesOk=0,tilesBad=0,lastSave=0,lastFrame=0,zSnap=false;
 let road={at:null,ways:[],pts:[],byName:{},busy:false,next:0,fail:0},cur=null,miss=0,posted=null,roadName='';
 let inc={items:[],busy:false,next:0,fail:0},shown='',seen=new Set();
 const dataSt={osm:'',tt:'',route:''};
@@ -596,7 +596,7 @@ function drawMap(){
   t.clearRect(0,0,w,h);v.clearRect(0,0,w,h);
   if(disp){
     const mph=spd*2.237,za=mph<20?16:mph<40?15.3:mph<60?14.6:14; // one zoom step wider than before, to show more around you
-    zD+=(Math.max(11,Math.min(18,za+S.zoomOff))-zD)*.04;
+    const zt=Math.max(9,Math.min(18,za+S.zoomOff));zD=zSnap?zt:zD+(zt-zD)*.04;zSnap=false; // follow a pinch at once, ease otherwise
     const tz=Math.min(16,Math.floor(zD)),sc=2**(zD-tz)*dpr,[cx,cy]=proj(disp.lat,disp.lon,tz),rad=Math.hypot(w,h)/sc*.8,lw=dpr/sc*(1+S.ghost*.6);
     t.save();t.translate(ox,oy);t.rotate(-hD*R);t.scale(sc,sc);
     if(!blocked()){
@@ -1111,7 +1111,7 @@ const rot=()=>{S.rot=(S.rot+90)%360;motionReset();apply();poke()};
 $('bRot').onclick=rot;$('bRot2').onclick=rot;
 $('bMirror').onclick=()=>{S.mirror=!S.mirror;motionReset();apply()};
 $('bZi').onclick=()=>{S.zoomOff=Math.min(3,S.zoomOff+.5);save()};
-$('bZo').onclick=()=>{S.zoomOff=Math.max(-4,S.zoomOff-.5);save()};
+$('bZo').onclick=()=>{S.zoomOff=Math.max(-7,S.zoomOff-.5);save()};
 $('bSet').onclick=()=>{document.body.classList.add('sheet');clearTimeout(hideT)};
 $('bClose').onclick=()=>{document.body.classList.remove('sheet');poke()};
 $('alertOn').onchange=e=>{S.alertOn=e.target.checked;apply()};
@@ -1143,9 +1143,31 @@ $('fClose').onclick=closeFind;$('fClear').onclick=()=>{S.dest=null;navReset();ap
 $('fq').oninput=e=>{clearTimeout(fT);const q=e.target.value.trim();if(q.length<3){fSeq++;listRecent();return}fT=setTimeout(()=>search(q),350)};
 $('fq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(fT);const q=e.target.value.trim();if(q)search(q);e.target.blur()}};
 $('resetTrip').onclick=()=>{S.trip=0;S.max=0;trail=[];save()};
-$('stage').addEventListener('pointerdown',()=>{ // tap shows the controls, tap again hides them
-  if(document.body.classList.contains('ctl')){clearTimeout(hideT);document.body.classList.remove('ctl')}else poke();
-});$('bar').addEventListener('pointerdown',poke);
+/* touch: a tap shows or hides the controls; two fingers pinch the map in and out (mirroring doesn't matter for distance) */
+{
+  const st=$('stage'),pts=new Map();let pinch=null,tap=null;
+  const toggleCtl=()=>{if(document.body.classList.contains('ctl')){clearTimeout(hideT);document.body.classList.remove('ctl')}else poke()};
+  const spread=()=>{const[a,b]=[...pts.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+  st.addEventListener('pointerdown',e=>{
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1)tap={x:e.clientX,y:e.clientY,t:performance.now()};
+    if(pts.size===2){pinch={d0:spread(),z0:S.zoomOff};tap=null}
+  });
+  st.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>12)tap=null;
+    if(pinch&&pts.size>=2){S.zoomOff=Math.max(-7,Math.min(3,pinch.z0+Math.log2(spread()/pinch.d0)));zSnap=true}
+  });
+  st.addEventListener('pointerup',e=>{
+    pts.delete(e.pointerId);
+    if(pinch&&pts.size<2){pinch=null;save()}
+    if(tap&&!pts.size&&performance.now()-tap.t<450)toggleCtl();
+    if(!pts.size)tap=null;
+  });
+  st.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;tap=null});
+  let wt=0;st.addEventListener('wheel',e=>{e.preventDefault();S.zoomOff=Math.max(-7,Math.min(3,S.zoomOff-e.deltaY*.003));zSnap=true;clearTimeout(wt);wt=setTimeout(save,400)},{passive:false});
+}
+$('bar').addEventListener('pointerdown',poke);
 addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('sheet');if(document.body.classList.contains('find'))closeFind()}});
 
 setInterval(()=>{
